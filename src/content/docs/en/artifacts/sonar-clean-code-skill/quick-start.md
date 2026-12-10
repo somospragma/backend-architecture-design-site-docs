@@ -31,7 +31,7 @@ cd .claude/skills/pragma-sonar-clean-code
 ./scripts/install.sh --kiro
 ```
 
-Replace `--kiro` with `--gemini`, `--gemini-cli`, `--claude`, or `--copilot` as needed. `jhcaraba_cib` maintains this source in the Hub.
+Replace `--kiro` with `--gemini`, `--gemini-cli`, `--claude`, or `--copilot` as needed. `elfoinus` maintains this source in the Hub.
 
 ## 2. Run an offline check
 

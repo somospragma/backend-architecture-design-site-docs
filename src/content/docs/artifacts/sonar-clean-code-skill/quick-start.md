@@ -32,7 +32,7 @@ cd .claude/skills/pragma-sonar-clean-code
 ./scripts/install.sh --kiro
 ```
 
-Cambia `--kiro` por `--gemini`, `--gemini-cli`, `--claude` o `--copilot` según tu herramienta. `jhcaraba_cib` mantiene esta fuente en el Hub.
+Cambia `--kiro` por `--gemini`, `--gemini-cli`, `--claude` o `--copilot` según tu herramienta. `elfoinus` mantiene esta fuente en el Hub.
 
 ## 2. Ejecuta el chequeo offline
 

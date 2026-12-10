@@ -170,4 +170,4 @@ Apache-2.0. Consulta [LICENSE](LICENSE).
 
 ## Owners
 
-`jhcaraba_cib` mantiene el artefacto y responde por sus actualizaciones en el Pragma Hub.
+`elfoinus` mantiene el artefacto y responde por sus actualizaciones en el Pragma Hub.

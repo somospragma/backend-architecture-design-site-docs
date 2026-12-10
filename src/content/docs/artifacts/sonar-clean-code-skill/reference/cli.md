@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Ejecuta los comandos desde `.claude/skills/pragma-sonar-clean-code` en el [repositorio del Pragma Hub](https://github.com/somospragma/backend-architecture-design-site-docs), salvo que se indique otra ruta. `jhcaraba_cib` mantiene esta fuente.
+Ejecuta los comandos desde `.claude/skills/pragma-sonar-clean-code` en el [repositorio del Pragma Hub](https://github.com/somospragma/backend-architecture-design-site-docs), salvo que se indique otra ruta. `elfoinus` mantiene esta fuente.
 
 ## install.sh
 

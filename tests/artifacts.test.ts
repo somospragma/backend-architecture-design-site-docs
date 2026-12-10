@@ -47,7 +47,6 @@ describe('docsHref', () => {
 describe('ownerHref', () => {
 	it('enlaza un usuario a su perfil', () => {
 		expect(ownerHref('dev-user')).toBe('https://github.com/dev-user');
-		expect(ownerHref('jhcaraba_cib')).toBe('https://github.com/jhcaraba_cib');
 	});
 
 	it('enlaza un equipo a la página del equipo en la organización', () => {

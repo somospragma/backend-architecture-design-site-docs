@@ -93,7 +93,7 @@ hub = Path(sys.argv[2]).resolve() if len(sys.argv) == 3 else None
 slug = "sonar-clean-code-skill"
 repositorio = "https://github.com/somospragma/backend-architecture-design-site-docs"
 ruta_skill = ".claude/skills/pragma-sonar-clean-code"
-owner = "jhcaraba_cib"
+owner = "elfoinus"
 
 readme = (raiz / "README.md").read_text(encoding="utf-8")
 secciones = re.findall(r"^## (.+)$", readme, re.MULTILINE)

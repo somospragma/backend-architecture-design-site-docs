@@ -7,7 +7,7 @@ sidebar:
 
 Pragma Sonar Clean Code guía a un agente de IA para prevenir y corregir hallazgos de SonarQube en proyectos Java y Angular/TypeScript.
 
-La fuente oficial vive en la carpeta [`.claude/skills/pragma-sonar-clean-code`](https://github.com/somospragma/backend-architecture-design-site-docs/tree/main/.claude/skills/pragma-sonar-clean-code) del [repositorio del Pragma Hub](https://github.com/somospragma/backend-architecture-design-site-docs). `jhcaraba_cib` es el owner responsable de mantenerla. Disponible desde `0.1.0`.
+La fuente oficial vive en la carpeta [`.claude/skills/pragma-sonar-clean-code`](https://github.com/somospragma/backend-architecture-design-site-docs/tree/main/.claude/skills/pragma-sonar-clean-code) del [repositorio del Pragma Hub](https://github.com/somospragma/backend-architecture-design-site-docs). `elfoinus` es el owner responsable de mantenerla. Disponible desde `0.1.0`.
 
 ## Cuándo usarla
 

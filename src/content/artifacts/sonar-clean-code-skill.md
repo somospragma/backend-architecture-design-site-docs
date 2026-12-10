@@ -13,7 +13,7 @@ disciplines: [quality, devsecops]
 languages: [java, typescript]
 technologies: [spring-boot, spring-webflux, gradle, angular, sonarqube, kiro]
 origin: official
-owners: [jhcaraba_cib]
+owners: [elfoinus]
 repository: https://github.com/somospragma/backend-architecture-design-site-docs
 status: experimental
 license: Apache-2.0
