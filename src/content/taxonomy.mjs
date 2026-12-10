@@ -122,6 +122,7 @@ export const TECHNOLOGIES = {
 	mongodb: 'MongoDB',
 	opentelemetry: 'OpenTelemetry',
 	kiro: 'Kiro',
+	sonarqube: 'SonarQube',
 };
 
 /** @param {object} o */

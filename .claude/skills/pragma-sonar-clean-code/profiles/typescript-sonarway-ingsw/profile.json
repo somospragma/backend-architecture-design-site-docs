@@ -1,0 +1,252 @@
+{
+  "schema": 1,
+  "id": "typescript-sonarway-ingsw",
+  "displayName": "TypeScript / Angular - Sonar way - IngSW",
+  "sonarLanguage": "ts",
+  "sonarProfile": "Sonar way - IngSW",
+  "xml": "Sonar_way_IngSW_ts.xml",
+  "snapshotDate": "2026-11-13",
+  "rulesCount": 184,
+  "sha256": "e4804fe431209ad6ddec7d866c03ccc651fa6253ecbd8a41c11713a3de2b4088",
+  "source": {
+    "type": "sonar-api",
+    "endpoint": "api/qualityprofiles/backup?language=ts&qualityProfile=Sonar+way+-+IngSW",
+    "note": "Copia exportada de una skill de SonarQube instalada por el owner. La fecha exacta de exportacion original es desconocida: 2026-11-13 es la fecha de este snapshot en el artefacto. Verifica con scripts/sync-profiles.sh."
+  },
+  "deprecated": false,
+  "deprecationNote": null,
+  "successor": null,
+  "reference": "reference.md",
+  "sourceExtensions": [
+    ".ts"
+  ],
+  "excludeDirs": [
+    "node_modules",
+    "dist",
+    ".angular",
+    ".git",
+    "coverage",
+    "build",
+    "out",
+    ".nx"
+  ],
+  "testPathMarkers": [
+    "/e2e/"
+  ],
+  "testFileSuffixes": [
+    ".spec.ts",
+    ".test.ts"
+  ],
+  "ignoreFileSuffixes": [
+    ".d.ts"
+  ],
+  "analyzer": "typescript",
+  "forbidden": [
+    {
+      "rule": "S6268",
+      "regex": "bypassSecurityTrust(?:Html|Style|Script|Url|ResourceUrl)\\s*\\(",
+      "message": "DomSanitizer.bypassSecurityTrust*: desactiva la sanitizacion de Angular (hotspot)"
+    },
+    {
+      "rule": "S1523",
+      "regex": "(?<![\\w.])eval\\s*\\(",
+      "message": "eval(): ejecucion dinamica de codigo (hotspot)"
+    },
+    {
+      "rule": "S4790",
+      "regex": "createHash\\s*\\(\\s*['\\\"`](?i:md5|sha1|sha-1)['\\\"`]",
+      "message": "Hash MD5 o SHA-1 (usa SHA-256 o superior; hotspot)",
+      "text": true,
+      "level": "AVISO"
+    },
+    {
+      "rule": "S1143",
+      "regex": "finally\\s*\\{[^{}]*\\b(?:return|throw|break|continue)\\b",
+      "message": "Sentencia de salto dentro de finally (heuristica de bloque plano)",
+      "text": true,
+      "level": "AVISO"
+    }
+  ],
+  "coverage": {
+    "min": 90,
+    "max": 100,
+    "format": "lcov",
+    "report": "coverage/lcov.info",
+    "command": "npm test -- --coverage"
+  },
+  "target": {
+    "codeSmells": 0,
+    "bugs": 0,
+    "vulnerabilities": 0,
+    "hotspotsToReview": 0
+  },
+  "thresholdParams": [
+    {
+      "rule": "S104",
+      "param": "maximum",
+      "label": "lineas por archivo"
+    },
+    {
+      "rule": "S138",
+      "param": "max",
+      "label": "lineas por funcion"
+    },
+    {
+      "rule": "S107",
+      "param": "maximumFunctionParameters",
+      "label": "parametros por funcion"
+    },
+    {
+      "rule": "S1541",
+      "param": "Threshold",
+      "label": "complejidad ciclomatica"
+    },
+    {
+      "rule": "S3776",
+      "param": "threshold",
+      "label": "complejidad cognitiva"
+    },
+    {
+      "rule": "S1067",
+      "param": "max",
+      "label": "operadores condicionales por expresion"
+    },
+    {
+      "rule": "S1479",
+      "param": "maximum",
+      "label": "casos en switch"
+    },
+    {
+      "rule": "S100",
+      "param": "format",
+      "label": "patron de nombres de funciones y metodos"
+    },
+    {
+      "rule": "S101",
+      "param": "format",
+      "label": "patron de nombres de clases"
+    },
+    {
+      "rule": "S117",
+      "param": "format",
+      "label": "patron de nombres de variables"
+    },
+    {
+      "rule": "S2068",
+      "param": "passwordWords",
+      "label": "palabras sensibles"
+    },
+    {
+      "rule": "S2999",
+      "param": "considerJSDoc",
+      "label": "considerar JSDoc"
+    },
+    {
+      "rule": "S5604",
+      "param": "permissions",
+      "label": "permisos del navegador vigilados"
+    },
+    {
+      "rule": "S5693",
+      "param": "standardSizeLimit",
+      "label": "bytes maximos de payload estandar"
+    },
+    {
+      "rule": "S5693",
+      "param": "fileUploadSizeLimit",
+      "label": "bytes maximos de subida"
+    }
+  ],
+  "thresholds": [
+    {
+      "rule": "S104",
+      "param": "maximum",
+      "label": "lineas por archivo",
+      "value": "750"
+    },
+    {
+      "rule": "S138",
+      "param": "max",
+      "label": "lineas por funcion",
+      "value": "35"
+    },
+    {
+      "rule": "S107",
+      "param": "maximumFunctionParameters",
+      "label": "parametros por funcion",
+      "value": "7"
+    },
+    {
+      "rule": "S1541",
+      "param": "Threshold",
+      "label": "complejidad ciclomatica",
+      "value": "10"
+    },
+    {
+      "rule": "S3776",
+      "param": "threshold",
+      "label": "complejidad cognitiva",
+      "value": "15"
+    },
+    {
+      "rule": "S1067",
+      "param": "max",
+      "label": "operadores condicionales por expresion",
+      "value": "3"
+    },
+    {
+      "rule": "S1479",
+      "param": "maximum",
+      "label": "casos en switch",
+      "value": "10"
+    },
+    {
+      "rule": "S100",
+      "param": "format",
+      "label": "patron de nombres de funciones y metodos",
+      "value": "^[_a-z][a-zA-Z0-9]*$"
+    },
+    {
+      "rule": "S101",
+      "param": "format",
+      "label": "patron de nombres de clases",
+      "value": "^[A-Z][a-zA-Z0-9]*$"
+    },
+    {
+      "rule": "S117",
+      "param": "format",
+      "label": "patron de nombres de variables",
+      "value": "^[_$A-Za-z][$A-Za-z0-9]*$|^[_$A-Z][_$A-Z0-9]+$"
+    },
+    {
+      "rule": "S2068",
+      "param": "passwordWords",
+      "label": "palabras sensibles",
+      "value": "password, pwd, passwd"
+    },
+    {
+      "rule": "S2999",
+      "param": "considerJSDoc",
+      "label": "considerar JSDoc",
+      "value": "false"
+    },
+    {
+      "rule": "S5604",
+      "param": "permissions",
+      "label": "permisos del navegador vigilados",
+      "value": "geolocation"
+    },
+    {
+      "rule": "S5693",
+      "param": "standardSizeLimit",
+      "label": "bytes maximos de payload estandar",
+      "value": "2000000"
+    },
+    {
+      "rule": "S5693",
+      "param": "fileUploadSizeLimit",
+      "label": "bytes maximos de subida",
+      "value": "8000000"
+    }
+  ]
+}

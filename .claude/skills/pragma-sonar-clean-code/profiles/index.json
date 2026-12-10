@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "server": "env:SONARQUBE_URL",
+  "updatedAt": "2026-11-13",
+  "profiles": [
+    {
+      "id": "java-practicesingsw",
+      "path": "profiles/java-practicesingsw",
+      "sonarProfile": "PracticesIngSw",
+      "sonarLanguage": "java",
+      "snapshotDate": "2026-11-13",
+      "rulesCount": 607,
+      "deprecated": true
+    },
+    {
+      "id": "typescript-sonarway-ingsw",
+      "path": "profiles/typescript-sonarway-ingsw",
+      "sonarProfile": "Sonar way - IngSW",
+      "sonarLanguage": "ts",
+      "snapshotDate": "2026-11-13",
+      "rulesCount": 184,
+      "deprecated": false
+    }
+  ]
+}
