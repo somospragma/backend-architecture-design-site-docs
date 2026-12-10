@@ -37,7 +37,7 @@ const DOCS_MODES = ['indexed', 'hosted'] as const;
 const INTERNAL_LICENSE = 'UNLICENSED';
 
 // Usuario de GitHub (dev-user) o equipo de una organización (somospragma/backend-team).
-const OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(?:\/[A-Za-z0-9._-]+)?$/;
+const OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,38})(?:\/[A-Za-z0-9._-]+)?$/;
 
 const localized = (max: number) =>
 	z.object({

@@ -33,6 +33,7 @@ describe('artifactSchema', () => {
 	it('pide al menos un owner con formato de GitHub', () => {
 		expect(issues({ ...valid, owners: [] })).toContain('owners');
 		expect(issues({ ...valid, owners: ['no es un owner'] })).toContain('owners.0');
+		expect(issues({ ...valid, owners: ['jhcaraba_cib'] })).toEqual([]);
 	});
 
 	it('solo acepta repositorios https', () => {
