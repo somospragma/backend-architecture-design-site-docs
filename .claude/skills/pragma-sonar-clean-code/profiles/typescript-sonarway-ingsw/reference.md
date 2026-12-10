@@ -52,6 +52,8 @@ Tipo y severidad según el XML.
 
 Bugs y code smells a vigilar: S1143 (bug / CRITICAL, saltos `return`/`throw`/`break` dentro de `finally`), S1186 (code smell / CRITICAL, funciones vacías sin comentario), S121 (code smell / CRITICAL, llaves en `if`/`for`), S125 (código comentado).
 
+## Qué comprueba el verificador offline
+Lee [`profile.json`](profile.json), campo `forbidden`. `bypassSecurityTrust*` (S6268) y `eval()` (S1523) salen como ERROR. `createHash('md5')` o `createHash('sha1')` (S4790) y un `return`, `throw`, `break` o `continue` dentro de `finally` (S1143) salen como AVISO: son heurísticas. Las credenciales literales (S2068) también salen como AVISO. No detecta funciones vacías, código comentado ni flujo de datos. Detalle en [LIMITS.md](../../docs/LIMITS.md).
 ## Cobertura
 
 Karma, Jest o Vitest con salida `coverage/lcov.info`. La meta del equipo es 90 % a 100 % ([QUALITY-GATE.md](../../docs/QUALITY-GATE.md)). `verificar_umbrales.py --cobertura` calcula líneas y ramas desde `lcov.info`.

@@ -18,8 +18,8 @@ Counts come from the `<rule>` elements in each authorized XML. `profile.json` re
 
 | Profile | Approximate offline checks | Rules requiring SonarQube |
 |---|---:|---:|
-| Java | 29 of 607, `4.8%` | 578 |
-| TypeScript | 13 of 184, `7.1%` | 171 |
+| Java | 42 of 607, `6.9%` | 565 |
+| TypeScript | 15 of 184, `8.2%` | 169 |
 
 The offline verifier uses regular expressions and structural counts. It can detect selected forbidden APIs, size limits, names, and security patterns. It does not reproduce the server AST, data flow, or plugins.
 

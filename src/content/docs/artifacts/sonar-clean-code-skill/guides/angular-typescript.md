@@ -53,4 +53,4 @@ Para un PR usa `--pr 42` en lugar de `--branch`. La consulta exige `new_coverage
 
 Corrige la fuente del hallazgo. No desactives reglas ni uses una API de sanitización permisiva para hacer desaparecer un aviso. Cada security hotspot requiere una revisión humana basada en el origen de los datos y el contexto de ejecución.
 
-El chequeo offline cubre 13 de 184 reglas. Revisa la [referencia de perfiles](../reference/perfiles/) antes de interpretar un código `0` como cumplimiento completo.
+El chequeo offline cubre 15 de 184 reglas. Revisa la [referencia de perfiles](../reference/perfiles/) antes de interpretar un código `0` como cumplimiento completo.

@@ -36,8 +36,10 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 
+sys.dont_write_bytecode = True  # no dejar __pycache__ en la carpeta de la skill
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 import perfiles as P  # noqa: E402
 
@@ -63,8 +65,10 @@ JAVA_PRUEBAS_COMO_AVISO = {"S138", "S103", "S104", "S107", "S1142", "S1541", "S1
 
 
 # ---------------------------------------------------------------- utilidades de texto
-def limpiar(texto, plantillas=False):
+def limpiar(texto, plantillas=False, conservar=False):
     """Sustituye comentarios y literales por espacios/marcadores conservando los saltos de linea.
+
+    Con conservar=True los literales se dejan tal cual (solo se quitan los comentarios).
 
     Devuelve (texto_limpio, literales) con literales = [(linea, contenido)].
     """
@@ -91,7 +95,7 @@ def limpiar(texto, plantillas=False):
             j = n if j < 0 else j + 3
             bloque = texto[i:j]
             literales.append((linea, bloque[3:-3]))
-            salida.append('"' + re.sub(r"[^\n]", "_", bloque[1:-1]) + '"')
+            salida.append('"' + (bloque[1:-1] if conservar else re.sub(r"[^\n]", "_", bloque[1:-1])) + '"')
             linea += bloque.count("\n")
             i = j
         elif c in comillas:
@@ -103,7 +107,8 @@ def limpiar(texto, plantillas=False):
             interior = texto[i + 1:j - 1]
             if c != "'" or plantillas:
                 literales.append((linea, interior))
-            salida.append(c + re.sub(r"[^\n]", "_", interior) + c if j - i >= 2 else c)
+            salida.append(c + (interior if conservar else re.sub(r"[^\n]", "_", interior)) + c
+                          if j - i >= 2 else c)
             linea += interior.count("\n")
             i = j
         else:
@@ -196,14 +201,18 @@ class Informe(object):
 
 
 # ---------------------------------------------------------------- reglas prohibidas (profile.json)
-def verificar_prohibidas(ruta, limpio, perfil, reglas, inf):
+def verificar_prohibidas(ruta, limpio, perfil, reglas, inf, con_literales=None):
+    """Aplica `forbidden` de profile.json. Cada entrada admite dos campos opcionales:
+    `text: true` busca en el codigo sin comentarios pero con el contenido de los literales
+    (p. ej. Cipher.getInstance("DES")); `level: "AVISO"` marca una heuristica que puede dar falsos positivos.
+    """
     for f in perfil.get("forbidden", []):
         if not reglas.activa(f["rule"]):
             continue
-        for m in re.finditer(f["regex"], limpio):
-            inf.add(ruta, numero_linea(limpio, m.start()), f["rule"], f.get("message", "API prohibida"))
-
-
+        base = con_literales if f.get("text") and con_literales is not None else limpio
+        nivel = f.get("level", "ERROR")
+        for m in re.finditer(f["regex"], base):
+            inf.add(ruta, numero_linea(base, m.start()), f["rule"], f.get("message", "API prohibida"), nivel)
 def reglas_prohibidas_activas(perfil, reglas):
     return {f["rule"] for f in perfil.get("forbidden", []) if reglas.activa(f["rule"])}
 
@@ -305,7 +314,7 @@ def verificar_java(ruta, texto, u, perfil, reglas, inf, es_test):
     if sup(len(lineas), u["S104"]):
         inf.add(ruta, len(lineas), "S104", "%d lineas (max %d)" % (len(lineas), u["S104"]))
     limpio, literales = limpiar(texto)
-    verificar_prohibidas(ruta, limpio, perfil, reglas, inf)
+    verificar_prohibidas(ruta, limpio, perfil, reglas, inf, limpiar(texto, conservar=True)[0])
     verificar_imports(ruta, texto, limpio, u, inf)
     tipos, metodos = analizar_estructura(limpio)
     verificar_tipos(ruta, limpio, tipos, metodos, u, inf, es_test)
@@ -560,7 +569,8 @@ def verificar_ts(ruta, texto, u, perfil, reglas, inf, es_test):
     if sup(len(lineas), u["S104"]):
         inf.add(ruta, len(lineas), "S104", "%d lineas (max %d)" % (len(lineas), u["S104"]))
     limpio, literales = limpiar(texto, plantillas=True)
-    verificar_prohibidas(ruta, limpio, perfil, reglas, inf)
+    verificar_prohibidas(ruta, limpio, perfil, reglas, inf,
+                         limpiar(texto, plantillas=True, conservar=True)[0])
     verificar_s2068_ts(ruta, lineas, u, inf)
     if es_test:
         return
@@ -691,6 +701,19 @@ def leer_cobertura(raiz, perfil):
     return None, "formato de cobertura no soportado: %s" % cfg.get("format")
 
 
+def aviso_antiguedad(raiz, perfil):
+    """Fecha del informe de cobertura y aviso si es anterior al codigo fuente mas reciente."""
+    ruta = Path(raiz) / (perfil.get("coverage") or {}).get("report", "")
+    fecha_informe = ruta.stat().st_mtime
+    ultimo = max((r.stat().st_mtime for r, _ in archivos_del_perfil(raiz, perfil)), default=0)
+    texto = "Informe de cobertura: %s (modificado el %s)" % (
+        ruta.relative_to(raiz), datetime.fromtimestamp(fecha_informe).strftime("%Y-%m-%d %H:%M"))
+    if ultimo > fecha_informe:
+        texto += ("\n  AVISO: hay codigo fuente mas reciente (%s) que el informe; el porcentaje puede estar "
+                  "desactualizado. Regeneralo con: %s" % (
+                      datetime.fromtimestamp(ultimo).strftime("%Y-%m-%d %H:%M"),
+                      (perfil.get("coverage") or {}).get("command", "?")))
+    return texto
 def pct(parte, total):
     return round(100.0 * parte / total, 2) if total else 0.0
 
@@ -897,6 +920,7 @@ def principal():
             if valor is None:
                 print("Cobertura: AVISO, %s" % det)
             else:
+                print(aviso_antiguedad(raiz, perfil))
                 print("Cobertura (formula de Sonar, lineas+ramas): %.2f%% | detalle %s | minimo %s%%" % (valor, det, minimo))
                 if valor < minimo:
                     print("  ERROR: cobertura por debajo del minimo")

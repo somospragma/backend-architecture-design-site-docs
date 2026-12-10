@@ -40,7 +40,7 @@ La cobertura general combina líneas y ramas. Una cobertura de líneas igual o s
 
 ## Límites
 
-El chequeo offline es aproximado. Cubre 29 de las 607 reglas Java y 13 de las 184 reglas TypeScript del snapshot actual. No sustituye el análisis semántico de SonarQube.
+El chequeo offline es aproximado. Cubre 42 de las 607 reglas Java y 15 de las 184 reglas TypeScript del snapshot actual. No sustituye el análisis semántico de SonarQube.
 
 La consulta live tampoco analiza archivos locales. Solo informa el último análisis disponible para la rama o el pull request solicitado. No prometas cero hallazgos hasta que SonarQube haya analizado esa versión del código.
 

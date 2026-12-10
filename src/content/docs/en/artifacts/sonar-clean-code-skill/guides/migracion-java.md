@@ -55,6 +55,12 @@ public final class ConsultaEstado {
 
 The method returns a `Mono` without blocking. When the gateway emits no value, the result is `NO_DISPONIBLE`. You need `io.projectreactor:reactor-core` in your dependencies.
 
+## Avoid security shortcuts
+Since `0.2.0`, the offline verifier reports these as ERROR:
+- `allowedOrigins("*")` and the wildcard CORS variants;
+- `catch (Throwable)` and `catch (Error)`;
+- `Cipher.getInstance` with `DES`, `DESede`, `RC4`, `ECB`, or `AES` without a mode, and `MessageDigest` with `MD5` or `SHA-1`.
+Use `AES/GCM/NoPadding` and SHA-256 or stronger. It also reports disabled CSRF, SQL concatenated in the call, literal secrets, and `new Random()` as WARNING. WARNING results are heuristics: confirm them in Sonar. Use `SecureRandom` for tokens, keys, and initialization vectors.
 ## Preserve secure TLS
 
 Do not use `InsecureTrustManagerFactory`, `NoopHostnameVerifier`, a permissive `TrustStrategy`, or an empty `X509TrustManager`. Configure a valid JVM CA or truststore and keep certificate and host-name verification enabled.

@@ -5,6 +5,16 @@ sidebar:
   order: 99
 ---
 
+## 0.2.0 — 2026-12-10
+### Added
+- The offline verifier checks weak algorithms, CORS with `"*"`, and `catch (Throwable)`. As heuristics with WARNING level it covers disabled CSRF, concatenated SQL, literal secrets, and non-cryptographic random generators.
+- The offline check covers 42 of 607 Java rules and 15 of 184 TypeScript rules.
+- The skill description states when to activate it.
+### Fixed
+- `tests/run-tests.sh` can run again on an installed copy that was already used.
+- `sync-profiles.sh` exits with `2` when it cannot reach Sonar. It used to report "differences".
+- `--cobertura` prints the report date and warns when it is older than the code.
+
 ## 0.1.0 — 2026-11-13
 
 ### Added

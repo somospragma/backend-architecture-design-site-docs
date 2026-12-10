@@ -13,7 +13,8 @@
 # para avisar si el perfil realmente asignado al proyecto difiere del que trae el artefacto.
 # No se asume ningun sucesor de un perfil deprecated: lo decides tu con lo que ves en Sonar.
 #
-# Codigos de salida: 0 todo alineado, 1 hay diferencias o perfil distinto, 2 error, 3 sin token.
+# Codigos de salida: 0 todo alineado, 1 hay diferencias o perfil distinto, 2 error (incluye error de red:
+# nunca se informa "diferencias" si no se pudo comparar), 3 sin token.
 set -euo pipefail
 
 SQ_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,7 +25,7 @@ ARTEFACTO_RAIZ="$(cd "$SQ_SCRIPT_DIR/.." && pwd)"
 DIFF="$SQ_SCRIPT_DIR/profile-diff.py"
 PJ="$SQ_SCRIPT_DIR/lib/sonar_json.py"
 
-usage() { sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 ONLY_ID=""
 PROJECT_KEY=""
@@ -90,6 +91,10 @@ while IFS="$(printf '\t')" read -r id dir lang name xmlfile; do
   sq_msg "=== $id ($name, lenguaje $lang) ==="
   nuevo="$SQ_TMP/$id.xml"
   code="$(sq_get "$SQ_URL/api/qualityprofiles/backup?language=$(sq_urlencode "$lang")&qualityProfile=$(sq_urlencode "$name")" "$nuevo")"
+  if [ "$code" = "000" ]; then
+    sq_check_http "$code" "$nuevo" || true
+    sq_die "Error de red: los perfiles NO se compararon con Sonar. No es una diferencia de perfiles."
+  fi
   if ! sq_check_http "$code" "$nuevo"; then
     sq_warn "No se pudo descargar el perfil '$name' ($lang). Puede haber cambiado de nombre o no existir ya: revisalo en Sonar."
     HAY_DIFERENCIAS=1
@@ -135,6 +140,10 @@ if [ -n "$PROJECT_KEY" ]; then
   sq_msg "=== Perfiles asignados al proyecto $PROJECT_KEY ==="
   out="$SQ_TMP/project-profiles.json"
   code="$(sq_get "$SQ_URL/api/qualityprofiles/search?project=$(sq_urlencode "$PROJECT_KEY")" "$out")"
+  if [ "$code" = "000" ]; then
+    sq_check_http "$code" "$out" || true
+    sq_die "Error de red: no se pudo consultar el perfil asignado al proyecto."
+  fi
   if sq_check_http "$code" "$out"; then
     while IFS="$(printf '\t')" read -r id dir lang name xmlfile; do
       [ -n "$id" ] || continue

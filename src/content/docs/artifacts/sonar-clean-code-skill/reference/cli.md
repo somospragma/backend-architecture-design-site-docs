@@ -108,7 +108,7 @@ scripts/sync-profiles.sh --apply --fecha AAAA-MM-DD
 | `--offline VIEJO NUEVO` | Compara dos XML sin red. |
 | `--list` | Lista los perfiles descubiertos. |
 
-Códigos: `0` alineado; `1` con diferencias; `2` error; `3` sin credencial en modo live.
+Códigos: `0` alineado; `1` con diferencias; `2` error, incluido un error de red (en ese caso no compara nada); `3` sin credencial en modo live.
 
 ## profile-diff.py
 

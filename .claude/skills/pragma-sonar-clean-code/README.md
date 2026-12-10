@@ -74,6 +74,8 @@ SKILL_DIR="$HOME/.kiro/skills/pragma-sonar-clean-code"
 python3 "$SKILL_DIR/scripts/verificar_umbrales.py" --raiz . --cobertura
 ```
 
+El verificador marca como ERROR el uso de `.block(`, `.blockLast(`, `Thread.sleep(`, los atajos de TLS inseguro, `allowedOrigins("*")`, `catch (Throwable)` y los algoritmos débiles (`DES`, `3DES`, `RC4`, `MD5`, `SHA-1`, `ECB`). Marca como AVISO las heurísticas: CSRF desactivado, SQL concatenado, secretos literales y `new Random()`. La lista está en `profiles/<perfil>/profile.json` y lo que no detecta, en [docs/LIMITS.md](docs/LIMITS.md).
+Con `--cobertura`, el verificador imprime la fecha del informe y avisa si el código fuente es más reciente que él.
 La cobertura evaluada es la cobertura **general combinada de líneas y ramas**, con la fórmula de Sonar. El verificador termina con código `0` si no hay errores y la cobertura general está entre `90 %` y `100 %`. Termina con código `1` cuando esa cobertura es menor a `90 %`, aunque la cobertura de líneas sea igual o superior a `90 %`.
 
 ### Revisa Angular o TypeScript sin red
@@ -139,6 +141,7 @@ Los snapshots incluidos son `PracticesIngSw` para Java, con 607 reglas, y `Sonar
 ## Compatibilidad
 
 - Disponible desde `0.1.0`, publicada como fuente dentro del repositorio del Pragma Hub.
+- Las reglas obligatorias de Bancolombia y de seguridad se comprueban de forma offline desde `0.2.0`.
 - Java con Gradle, Spring Boot, Spring WebFlux y reportes JaCoCo.
 - Angular y TypeScript con reportes lcov.
 - macOS, Linux y Windows mediante WSL o Git Bash.

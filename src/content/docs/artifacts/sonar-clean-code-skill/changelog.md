@@ -5,6 +5,16 @@ sidebar:
   order: 99
 ---
 
+## 0.2.0 — 2026-12-10
+### Agregado
+- El verificador offline comprueba algoritmos débiles, CORS con `"*"` y `catch (Throwable)`. Como heurísticas con nivel AVISO revisa CSRF desactivado, SQL concatenado, secretos literales y generadores no criptográficos.
+- El chequeo offline cubre 42 de 607 reglas Java y 15 de 184 reglas TypeScript.
+- La descripción de la skill indica cuándo activarla.
+### Corregido
+- Puedes repetir `tests/run-tests.sh` en una copia instalada que ya usaste.
+- `sync-profiles.sh` termina con `2` cuando no puede consultar Sonar. Antes decía «hay diferencias».
+- `--cobertura` imprime la fecha del informe y avisa si es anterior al código.
+
 ## 0.1.0 — 2026-11-13
 
 ### Agregado

@@ -49,4 +49,4 @@ Use `--pr 42` instead of `--branch` for a pull request. PR checks require `new_c
 
 Fix the source of each finding. Do not disable rules or use permissive sanitization to silence a result. A person must review each security hotspot.
 
-The offline verifier covers 13 of 184 rules. Read the [profile reference](../reference/perfiles/) before interpreting exit code `0` as full compliance.
+The offline verifier covers 15 of 184 rules. Read the [profile reference](../reference/perfiles/) before interpreting exit code `0` as full compliance.

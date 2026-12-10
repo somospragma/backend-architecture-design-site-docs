@@ -1,13 +1,16 @@
 ---
 name: pragma-sonar-clean-code
 description: >-
-  Escribe, modifica y revisa código Java (Spring Boot reactivo con Gradle, perfil PracticesIngSw) y
-  TypeScript/Angular (perfil Sonar way - IngSW) para que cumpla con el SonarQube de Bancolombia con
-  cero code smells, cero bugs, cero vulnerabilidades, cero security hotspots por revisar y cobertura
-  de 90 % a 100 %. Lee los umbrales del perfil antes de escribir, verifica de forma estática y offline,
-  y consulta Sonar en vivo con el token personal del usuario. Úsala SIEMPRE al crear, migrar,
-  refactorizar o auditar código Java o TypeScript de servicios de Bancolombia. Extensible a otros
-  lenguajes con nuevos perfiles.
+  Escribe, modifica, refactoriza, migra y audita código Java (Spring Boot reactivo con Gradle, perfil
+  PracticesIngSw) y TypeScript/Angular (perfil Sonar way - IngSW) para que cumpla con el SonarQube de
+  Bancolombia con cero code smells, cero bugs, cero vulnerabilidades, cero security hotspots por revisar
+  y cobertura de 90 % a 100 %. Aplica las reglas propias de Bancolombia (sin block(), blockLast() ni
+  Thread.sleep(), sin TLS inseguro, sin secretos literales, criptografía y CORS seguros), lee los
+  umbrales del perfil antes de escribir, verifica de forma estática y offline, y consulta Sonar en vivo
+  con el token personal del usuario. Úsala SIEMPRE que el usuario pida escribir, modificar, refactorizar,
+  migrar, revisar o auditar código Java o TypeScript/Angular de un servicio o microfrontend de
+  Bancolombia, o pida revisar Quality Gate, code smells, security hotspots o cobertura en Sonar.
+  Extensible a otros lenguajes con nuevos perfiles.
 ---
 
 # Pragma Sonar Clean Code
@@ -53,6 +56,12 @@ python3 scripts/verificar_umbrales.py --raiz <raiz-del-proyecto> --cobertura
 ```
 
 Detecta los perfiles aplicables, lee los umbrales del XML y sale con 1 si hay errores. Corrige hasta que salga con 0.
+Qué detecta además de los umbrales (la lista exacta está en `profiles/<perfil>/profile.json`, campo `forbidden`; todo lo marcado AVISO es una heurística):
+- Java, ERROR: `.block(`, `.blockLast(`, `Thread.sleep(`, `InsecureTrustManagerFactory`, `NoopHostnameVerifier`, `TrustStrategy`, `X509TrustManager`, `Cipher.getInstance` con `DES`, `DESede`, `RC4`, `ECB` o `AES` sin modo, `MessageDigest` con `MD5` o `SHA-1`, `allowedOrigins("*")` y `catch (Throwable)`.
+- Java, AVISO: CSRF desactivado, SQL concatenado en la llamada, `Runtime.exec` con argumento no literal, secretos literales, `new Random()` y `Math.random()`.
+- TypeScript: `bypassSecurityTrust*` y `eval()` como ERROR; `createHash('md5')` y saltos dentro de `finally` como AVISO.
+- No detecta `catch` vacíos, cierre de recursos, nulos, flujo de datos ni secretos fuera de `.java` y `.ts` ([docs/LIMITS.md](docs/LIMITS.md)). Que el verificador salga limpio no prueba que esos puntos estén bien: revísalos tú con el checklist.
+
 Cómo trata las pruebas y las exclusiones, para que no persigas hallazgos que Sonar no reporta:
 - En Java, las reglas de tamaño y complejidad (S138, S103, S104, S107, S1142, S1541, S1067, S134, S1448, S1820, S1200) salen como AVISO en `src/test`. Siguen como ERROR las credenciales, las APIs prohibidas y los nombres de prueba. Si una prueba trae un AVISO, confirma en Sonar antes de refactorizarla.
 - Lee las `sonar.exclusions` literales de `build.gradle`, `build.gradle.kts` o `sonar-project.properties` y omite esos archivos (por ejemplo `**/deployment/**`). Lo ves en la línea "Exclusiones aplicadas". Añade más con `--excluir '<patrón>'`, o desactiva la lectura con `--no-leer-exclusiones`.
@@ -91,15 +100,29 @@ Repite 3 y 4. Para cada hallazgo, corrige la causa, no el síntoma: no desactive
 | S1142 retornos por método | 3 | S1200 clases acopladas | 20 |
 | S134 anidamiento | 5 | S1479 casos de `switch` | 9 |
 | S1067 operadores condicionales | 5 | S1192 literal repetido | 3 veces |
+| S6203 líneas en un bloque de texto | 5 | S110 niveles de herencia | 5 |
 
-Prohibido (reglas propias de Bancolombia, ver `profiles/java-practicesingsw/reference.md`): `Mono.block()`, `Flux.blockLast()`, `Thread.sleep()`, `InsecureTrustManagerFactory`, `NoopHostnameVerifier`, sobrescribir `TrustStrategy`, `X509TrustManager` propio.
+Prohibido: las 7 reglas propias de Bancolombia, que bloquean el pipeline (detalle en `profiles/java-practicesingsw/reference.md`):
+| Clave de la regla | Prohibido |
+|---|---|
+| `reactive_avoid_block` | `Mono.block()` y `block(Duration)` |
+| `reactive_avoid_block_last` | `Flux.blockLast()` |
+| `java_avoid_thread_sleep` | `Thread.sleep()` |
+| `java_reactive_avoid_insecure_trust_manager_factory` | `InsecureTrustManagerFactory` |
+| `java_avoid_nooph_hostname_verifier_usage` | `NoopHostnameVerifier` |
+| `java_avoid_trust_strategy_overriding` | sobrescribir `TrustStrategy` para aceptar cualquier certificado |
+| `java_avoid_x509_trust_manager` | `X509TrustManager` propio con `checkServerTrusted` vacío |
 
 Checklist Java:
 
 - [ ] Sin `.block()`, `.blockLast()` ni `Thread.sleep()`: cadena reactiva con `map`, `flatMap`, `zip`, `then`, `Mono.delay`.
 - [ ] Sin TLS inseguro. Los certificados se resuelven con el truststore de la JVM.
 - [ ] Sin credenciales, tokens ni claves literales: variables de entorno o gestor de secretos.
-- [ ] Consultas parametrizadas; sin concatenar SQL ni comandos.
+- [ ] Consultas parametrizadas; sin concatenar SQL ni comandos (`SQL_INJECTION`, `COMMAND_INJECTION`).
+- [ ] CORS con orígenes explícitos, sin `allowedOrigins("*")`; CSRF solo se desactiva en una API sin estado con token (`PERMISSIVE_CORS`, `SPRING_CSRF_PROTECTION_DISABLED`).
+- [ ] `SecureRandom` para tokens, claves e IV; nada de `new Random()` en código de seguridad.
+- [ ] Al capturar `InterruptedException`, reinterrumpe el hilo con `Thread.currentThread().interrupt()`.
+- [ ] Sin `null` sin validar: `Optional`, `Objects.requireNonNull` o colecciones vacías en lugar de `null`.
 - [ ] Criptografía: `AES/GCM/NoPadding` y SHA-256 o superior; nada de DES, 3DES, MD5, SHA-1 ni ECB.
 - [ ] `try-with-resources` para todo `AutoCloseable`; sin `catch` vacíos ni `Throwable`; al envolver una excepción, pasa la causa.
 - [ ] Literales repetidos 3 veces o más a constantes; números mágicos nombrados; sin imports con comodín ni sin usar.
@@ -123,6 +146,7 @@ Checklist Angular/TypeScript:
 - [ ] Sin `return`, `throw`, `break` ni `continue` dentro de `finally`.
 - [ ] Sin funciones, constructores ni bloques vacíos sin comentario que lo justifique.
 - [ ] Sin código comentado.
+- [ ] Sin `createHash('md5')` ni `createHash('sha1')`: SHA-256 o superior.
 - [ ] Funciones cortas y planas; `switch` grandes a `Record<string, ...>`.
 - [ ] Pruebas con cobertura ≥ 90 % (`coverage/lcov.info`).
 

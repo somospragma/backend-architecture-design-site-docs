@@ -76,6 +76,21 @@ return userService.getUserById(id)
         .defaultIfEmpty(ResponseEntity.notFound().build());
 ```
 
+Alternativas por regla:
+- `Thread.sleep()`: `Mono.delay(Duration)` en flujos reactivos; `@Scheduled(fixedDelay = ...)` en tareas agendadas.
+- TLS: `-Djavax.net.ssl.trustStore=<ruta>` en las opciones de la JVM, con la contraseña en una variable de entorno, y el `SslContextBuilder` estándar. Con Apache HttpComponents usa el verificador por defecto, `DefaultHostnameVerifier`.
+- `X509TrustManager`: `TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())` inicializado con un `KeyStore` válido.
+## Qué comprueba el verificador offline
+Lee [`profile.json`](profile.json), campo `forbidden`. Las reglas existen en el XML de esta carpeta; el verificador las aplica solo si siguen activas.
+| Regla | Nivel | Qué busca |
+|---|---|---|
+| Las 7 propias de Bancolombia | ERROR | `.block(`, `.blockLast(`, `Thread.sleep(`, `InsecureTrustManagerFactory`, `NoopHostnameVerifier`, `TrustStrategy`, `X509TrustManager` (cualquier mención) |
+| `DES_USAGE`, `TDES_USAGE`, `ECB_MODE`, S5547 | ERROR | `Cipher.getInstance("DES...")`, `"DESede"`, `".../ECB/..."`, `"AES"` sin modo, `"RC4"`, `"RC2"`, `"Blowfish"` |
+| `WEAK_MESSAGE_DIGEST_MD5`, `WEAK_MESSAGE_DIGEST_SHA1` | ERROR | `getInstance("MD5")`, `getInstance("SHA-1")`, `DigestUtils.md5*`, `DigestUtils.sha1*` |
+| `PERMISSIVE_CORS` | ERROR | `allowedOrigins("*")`, `allowedOriginPatterns("*")`, `addAllowedOrigin("*")`, `@CrossOrigin("*")` |
+| S1181 | ERROR | `catch` de `Throwable` o `Error` |
+| `SPRING_CSRF_PROTECTION_DISABLED`, `SQL_INJECTION`, `COMMAND_INJECTION`, S6418, S2245 | AVISO | CSRF desactivado, SQL concatenado en la llamada, `Runtime.exec` con argumento no literal, variables con `password`, `secret`, `token`... asignadas a un literal, `new Random()` y `Math.random()` |
+No detecta `catch` vacíos, cierre de recursos (S2095), nulos (S2259), flujo de datos ni secretos fuera de `.java`. Detalle en [LIMITS.md](../../docs/LIMITS.md).
 ## Seguridad: lo que el perfil vigila
 
 Tipo y severidad según el XML.
@@ -87,6 +102,8 @@ Tipo y severidad según el XML.
 | Inyección SQL | `SQL_INJECTION`, `SQL_PREPARED_STATEMENT_GENERATED_FROM_NONCONSTANT_STRING` | Vulnerabilidad / BLOCKER | Parámetros posicionales o nombrados; nunca concatenes |
 | Otras inyecciones | `COMMAND_INJECTION`, `LDAP_INJECTION`, `XPATH_INJECTION` | Vulnerabilidad / CRITICAL | Evita `Runtime.exec` con entrada externa; valida y parametriza |
 | Criptografía | `DES_USAGE`, `TDES_USAGE`, `ECB_MODE`, `NULL_CIPHER`, `CIPHER_INTEGRITY`, S5542, S5547 | Vulnerabilidad / BLOCKER | `AES/GCM/NoPadding`, IV aleatorio con `SecureRandom`, hash SHA-256 o superior |
+| Hash débil | `WEAK_MESSAGE_DIGEST_MD5`, `WEAK_MESSAGE_DIGEST_SHA1` | Vulnerabilidad / MAJOR | SHA-256, SHA-384 o SHA-512 |
+| Aleatoriedad | S2245 | Security hotspot / CRITICAL | `SecureRandom` para tokens, claves e IV |
 | CORS y CSRF | `PERMISSIVE_CORS`, `SPRING_CSRF_PROTECTION_DISABLED` | Vulnerabilidad / BLOCKER | Orígenes explícitos; CSRF solo se desactiva en APIs sin estado con token |
 | Cookies | `HTTPONLY_COOKIE`, `INSECURE_COOKIE` | Vulnerabilidad / BLOCKER | `HttpOnly` y `Secure` |
 | XML | S2755 | Vulnerabilidad / BLOCKER | Desactiva DTD y entidades externas en los parsers |

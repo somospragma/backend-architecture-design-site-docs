@@ -20,6 +20,7 @@ import os
 import shutil
 import sys
 
+sys.dont_write_bytecode = True  # no dejar __pycache__ en la carpeta de la skill
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 import perfiles as P  # noqa: E402
 

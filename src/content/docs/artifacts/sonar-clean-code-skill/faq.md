@@ -7,7 +7,7 @@ sidebar:
 
 ## ¿El chequeo offline demuestra que cumplo todo el perfil?
 
-No. Revisa aproximadamente 29 de 607 reglas Java y 13 de 184 reglas TypeScript. SonarQube es la autoridad para el perfil completo. Consulta la [referencia de perfiles](./reference/perfiles/).
+No. Revisa aproximadamente 42 de 607 reglas Java y 15 de 184 reglas TypeScript. SonarQube es la autoridad para el perfil completo. Consulta la [referencia de perfiles](./reference/perfiles/).
 
 ## ¿Qué cobertura debe llegar a 90 %?
 

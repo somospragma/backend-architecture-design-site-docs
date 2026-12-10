@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las fechas son AAAA-MM-DD.
 
+## [0.2.0] - 2026-12-10
+Incorpora a la skill lo que tenía `java-sonarqube-bancolombia` y no tenía esta, y corrige tres defectos hallados al validar el PR.
+### Agregado
+- El verificador comprueba algoritmos débiles (`DES`, `3DES`, `RC4`, `MD5`, `SHA-1`, `ECB` y `AES` sin modo), CORS con `"*"`, `catch (Throwable)` y, como AVISO, CSRF desactivado, SQL concatenado, `Runtime.exec` con argumento no literal, secretos literales, `new Random()`, `createHash('md5')` y saltos dentro de `finally` en TypeScript. Cobertura estática: 42 de 607 reglas Java y 15 de 184 reglas TypeScript.
+- `forbidden` admite `text: true` (buscar dentro de los literales) y `level: "AVISO"` (heurística). Todas las claves se verificaron contra el XML del perfil.
+- La descripción del `SKILL.md` lista cuándo activar la skill. El `SKILL.md` incluye la tabla de las 7 reglas propias de Bancolombia y los umbrales S6203 y S110.
+- `reference.md` de Java con alternativas por regla y la tabla de lo que comprueba el verificador; el de TypeScript, igual.
+- Pruebas para cada regla nueva, con un caso malo y uno bueno.
+### Corregido
+- `tests/run-tests.sh` ya no falla en una copia instalada que se usó antes: los scripts de Python no escriben `__pycache__`.
+- `sync-profiles.sh` termina con `2` y dice «Error de red» cuando no puede consultar Sonar. Antes terminaba con `1` y decía «hay diferencias».
+- `--cobertura` imprime la fecha del informe y avisa cuando el código fuente es más reciente.
+### Notas
+- Las coincidencias de `TrustStrategy` y `X509TrustManager` se buscan por nombre: Sonar confirma si la implementación es permisiva.
+- No se copió contenido de `check-sonar-issues.sh` ni se incluyó ningún acceso.
+
 ## [0.1.0] - 2026-11-13
 
 Primera versión del artefacto.

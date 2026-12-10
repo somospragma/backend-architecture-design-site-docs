@@ -70,7 +70,7 @@ scripts/sync-profiles.sh --offline old.xml new.xml
 scripts/sync-profiles.sh --apply --fecha AAAA-MM-DD
 ```
 
-Options: `--profile ID`, `--project-key KEY`, `--apply`, `--fecha DATE`, `--offline OLD NEW`, `--list`, `-h`, and `--help`. Exit codes: `0` aligned; `1` differences; `2` error; `3` no credential for live mode.
+Options: `--profile ID`, `--project-key KEY`, `--apply`, `--fecha DATE`, `--offline OLD NEW`, `--list`, `-h`, and `--help`. Exit codes: `0` aligned; `1` differences; `2` error, including a network error (nothing is compared then); `3` no credential for live mode.
 
 ## profile-diff.py
 

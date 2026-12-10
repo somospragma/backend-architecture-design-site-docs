@@ -59,6 +59,12 @@ public final class ConsultaEstado {
 
 El método devuelve un `Mono` sin bloquear. Si el gateway no emite valor, el resultado es `NO_DISPONIBLE`. Necesitas `io.projectreactor:reactor-core` en las dependencias.
 
+## Evita atajos de seguridad
+Desde `0.2.0`, el verificador offline marca como ERROR:
+- `allowedOrigins("*")` y las variantes de CORS con comodín;
+- `catch (Throwable)` y `catch (Error)`;
+- `Cipher.getInstance` con `DES`, `DESede`, `RC4`, `ECB` o `AES` sin modo, y `MessageDigest` con `MD5` o `SHA-1`.
+Usa `AES/GCM/NoPadding` y SHA-256 o superior. También marca como AVISO el CSRF desactivado, el SQL concatenado en la llamada, los secretos literales y `new Random()`. Los AVISO son heurísticas: confírmalos en Sonar. Para tokens, claves y vectores de inicialización usa `SecureRandom`.
 ## Conserva TLS seguro
 
 No uses `InsecureTrustManagerFactory`, `NoopHostnameVerifier`, una `TrustStrategy` permisiva ni un `X509TrustManager` vacío. Configura la CA o el truststore válido en la JVM y conserva la verificación del certificado y del nombre del host.

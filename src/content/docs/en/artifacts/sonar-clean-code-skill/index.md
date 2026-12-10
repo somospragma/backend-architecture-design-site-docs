@@ -40,7 +40,7 @@ Overall coverage combines lines and branches. Line coverage at or above `90%` do
 
 ## Limits
 
-The offline check is approximate. It covers 29 of 607 Java rules and 13 of 184 TypeScript rules in the current snapshots. It does not replace SonarQube semantic analysis.
+The offline check is approximate. It covers 42 of 607 Java rules and 15 of 184 TypeScript rules in the current snapshots. It does not replace SonarQube semantic analysis.
 
 The live check does not analyze local files. It reports the latest available analysis for the requested branch or pull request. Do not claim zero findings until SonarQube has analyzed that code revision.
 

@@ -159,7 +159,7 @@ assert not re.search(r"(?m)^  url:", bloque_docs.group(1)), "docs hosted conserv
 assert ficha.count("repository: " + repositorio) == 1, "repository incorrecto"
 assert ficha.count("owners: [" + owner + "]") == 1, "owner incorrecto"
 assert ficha.count("origin: official") == 1 and ficha.count("license: Apache-2.0") == 1
-assert "draft: false" in ficha and "lastReviewed: 2026-11-13" in ficha
+assert "draft: false" in ficha and "lastReviewed: 2026-12-10" in ficha
 assert "cd backend-architecture-design-site-docs/.claude/skills/pragma-sonar-clean-code" in ficha
 assert "TODO" not in ficha, "la ficha contiene TODO"
 
@@ -281,6 +281,90 @@ run "ts bueno sin errores" 0 python3 "$V" --raiz "$RAIZ/examples/typescript/buen
 run "ts malo temporal con errores" 1 python3 "$V" --raiz "$NEGATIVOS/typescript" --detalle
 contiene "ts malo detecta S6268" "S6268"
 contiene "ts malo detecta S1479" "S1479"
+# Reglas obligatorias de Bancolombia y de seguridad: un caso malo (cada clave debe aparecer) y uno bueno.
+MANDATORIAS="$TMP/mandatorias"
+python3 - "$MANDATORIAS" <<'PY'
+import sys
+from pathlib import Path
+raiz = Path(sys.argv[1])
+malo = raiz / "malo/src/main/java/ejemplo/Malo.java"
+malo.parent.mkdir(parents=True)
+malo.write_text("\n".join([
+    "package ejemplo;",
+    "public class Malo {",
+    "    void a() throws Exception {",
+    '        javax.crypto.Cipher.getInstance("DES/CBC/PKCS5Padding");',
+    '        javax.crypto.Cipher.getInstance("DESede");',
+    '        javax.crypto.Cipher.getInstance("AES/ECB/PKCS5Padding");',
+    '        javax.crypto.Cipher.getInstance("AES");',
+    '        javax.crypto.Cipher.getInstance("RC4");',
+    '        java.security.MessageDigest.getInstance("MD5");',
+    '        java.security.MessageDigest.getInstance("SHA-1");',
+    '        registro.addMapping("/**").allowedOrigins("*");',
+    "        try { x(); } catch (Throwable t) { throw new IllegalStateException(t); }",
+    "        http.csrf().disable();",
+    '        sentencia.executeQuery("SELECT * FROM t WHERE id = " + id);',
+    "        Runtime.getRuntime().exec(comando);",
+    '        String claveSecreta = "abc123";',
+    "        Mono.just(1).block();",
+    "        Flux.just(1).blockLast();",
+    "        Thread.sleep(5L);",
+    "        InsecureTrustManagerFactory.INSTANCE.toString();",
+    "        new NoopHostnameVerifier();",
+    "        TrustStrategy estrategia = (cadena, tipo) -> true;",
+    "        X509TrustManager gestor = null;",
+    "    }",
+    "}",
+]) + "\n", encoding="utf-8")
+bueno = raiz / "bueno/src/main/java/ejemplo/Bueno.java"
+bueno.parent.mkdir(parents=True)
+bueno.write_text("\n".join([
+    "package ejemplo;",
+    "/** Evita Mono.block(), Thread.sleep(), allowedOrigins(\"*\") y getInstance(\"DES\") (solo comentario). */",
+    "public class Bueno {",
+    "    private static final Duration ESPERA = Duration.ofMillis(500);",
+    "    // javax.crypto.Cipher.getInstance(\"AES/ECB/PKCS5Padding\") y MessageDigest.getInstance(\"MD5\")",
+    "    void operar() throws Exception {",
+    '        javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");',
+    '        java.security.MessageDigest.getInstance("SHA-256");',
+    '        registro.addMapping("/**").allowedOrigins("https://app.ejemplo.com");',
+    "        try { x(); } catch (Exception e) { throw new IllegalStateException(e); }",
+    '        conexion.prepareStatement("SELECT * FROM t WHERE id = ?");',
+    '        Mono.delay(ESPERA).then();',
+    "    }",
+    "}",
+]) + "\n", encoding="utf-8")
+ts_malo = raiz / "ts-malo/src/hash.ts"
+ts_malo.parent.mkdir(parents=True)
+ts_malo.write_text("import { createHash } from 'crypto';\n"
+                   "export function huella(dato: string): string {\n"
+                   "  try {\n    return createHash('md5').update(dato).digest('hex');\n"
+                   "  } finally {\n    return 'x';\n  }\n}\n", encoding="utf-8")
+ts_bueno = raiz / "ts-bueno/src/hash.ts"
+ts_bueno.parent.mkdir(parents=True)
+ts_bueno.write_text("import { createHash } from 'crypto';\n"
+                    "// createHash('md5') solo en comentario\n"
+                    "export function huella(dato: string): string {\n"
+                    "  try {\n    return createHash('sha256').update(dato).digest('hex');\n"
+                    "  } finally {\n    cerrar();\n  }\n}\n", encoding="utf-8")
+PY
+run "reglas mandatorias: java malo con errores" 1 python3 "$V" --raiz "$MANDATORIAS/malo" --detalle
+for REGLA in reactive_avoid_block reactive_avoid_block_last java_avoid_thread_sleep \
+  java_reactive_avoid_insecure_trust_manager_factory java_avoid_nooph_hostname_verifier_usage \
+  java_avoid_trust_strategy_overriding java_avoid_x509_trust_manager DES_USAGE TDES_USAGE ECB_MODE \
+  S5547 WEAK_MESSAGE_DIGEST_MD5 WEAK_MESSAGE_DIGEST_SHA1 PERMISSIVE_CORS S1181 \
+  "[AVISO] SPRING_CSRF_PROTECTION_DISABLED" "[AVISO] SQL_INJECTION" "[AVISO] COMMAND_INJECTION" "[AVISO] S6418"; do
+  contiene "reglas mandatorias: java malo detecta $REGLA" "$REGLA"
+done
+contiene "reglas mandatorias: ECB por defecto con AES sin modo (linea 7)" "L7    [ERROR] ECB_MODE"
+run "reglas mandatorias: java bueno sin errores ni avisos (comentarios y literales sanos)" 0 python3 "$V" --raiz "$MANDATORIAS/bueno" --detalle
+contiene "reglas mandatorias: java bueno 0 avisos" "ERRORES: 0 | AVISOS: 0"
+run "reglas mandatorias: ts malo con avisos de S4790 y S1143" 0 python3 "$V" --raiz "$MANDATORIAS/ts-malo" --detalle
+contiene "reglas mandatorias: ts malo detecta S4790" "[AVISO] S4790"
+contiene "reglas mandatorias: ts malo detecta S1143" "[AVISO] S1143"
+run "reglas mandatorias: ts bueno sin avisos" 0 python3 "$V" --raiz "$MANDATORIAS/ts-bueno" --detalle
+contiene "reglas mandatorias: ts bueno 0 avisos" "ERRORES: 0 | AVISOS: 0"
+run "verificador no deja __pycache__ en la skill" 0 test -z "$(find "$RAIZ" -name __pycache__ -print -quit)"
 run "perfil desconocido" 2 python3 "$V" --raiz "$RAIZ/examples/java/bueno" --perfil no-existe
 run "reporta reglas no verificables" 0 python3 "$V" --raiz "$RAIZ/examples/java/bueno" --listar-no-verificables
 contiene "lista reglas sin chequeo" "SIN chequeo estatico"
@@ -351,6 +435,11 @@ run "cobertura general bajo 90 falla aunque lineas sean 95" 1 python3 "$V" --rai
 contiene "cobertura informa lineas al 95" "'lineas': 95.0"
 contiene "cobertura general combinada queda bajo 90" "Cobertura (formula de Sonar, lineas+ramas): 83.33%"
 contiene "cobertura general baja se reporta como error" "ERROR: cobertura por debajo del minimo"
+contiene "cobertura informa la fecha del informe" "Informe de cobertura: build/reports/jacocoMergedReport/jacocoMergedReport.xml"
+no_contiene "cobertura: informe vigente no avisa antiguedad" "hay codigo fuente mas reciente"
+touch -t 203001010000 "$COBERTURA_RAIZ/src/main/java/demo/Demo.java"
+run "cobertura con informe anterior al codigo sigue calculando" 1 python3 "$V" --raiz "$COBERTURA_RAIZ" --cobertura
+contiene "cobertura avisa informe desactualizado" "AVISO: hay codigo fuente mas reciente"
 
 printf '\n== 4. Perfiles: diff, sync offline y extensibilidad ==\n'
 XML="$RAIZ/profiles/java-practicesingsw/PracticesIngSw.xml"
@@ -455,6 +544,9 @@ run "token sin SONARQUBE_URL: sonar-check exige la URL" 2 env SONARQUBE_TOKEN="$
 contiene "indica que falta SONARQUBE_URL" "Falta SONARQUBE_URL"
 run "token sin SONARQUBE_URL: quality-gate exige la URL" 2 env SONARQUBE_TOKEN="$FAKE_TOKEN" "$S/quality-gate.sh" proy
 run "token sin SONARQUBE_URL: sync-profiles exige la URL" 2 env SONARQUBE_TOKEN="$FAKE_TOKEN" "$S/sync-profiles.sh"
+run "servidor inalcanzable: sync-profiles sale con 2, no con 1" 2 env SONARQUBE_TOKEN="$FAKE_TOKEN" SONARQUBE_URL="https://127.0.0.1:9" SONARQUBE_TIMEOUT=5 "$S/sync-profiles.sh"
+contiene "servidor inalcanzable: lo dice como error de red" "Error de red"
+no_contiene "servidor inalcanzable: no afirma diferencias" "RESULTADO: hay diferencias"
 run "SONARQUBE_URL sin https se rechaza" 2 env SONARQUBE_TOKEN="$FAKE_TOKEN" SONARQUBE_URL="http://sonar.example.com" "$S/sonar-check.sh" proy
 run "setup-token --dry-run usa el marcador de URL" 0 "$S/setup-token.sh" --dry-run
 contiene "dry-run no publica ningun host" "<SONARQUBE_URL>/account/security"

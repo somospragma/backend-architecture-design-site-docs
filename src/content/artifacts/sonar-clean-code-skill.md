@@ -20,6 +20,6 @@ license: Apache-2.0
 docs:
   mode: hosted
 tags: [sonarqube, calidad, quality, quality gate, code smells, security hotspots, cobertura, coverage, quality profile, skill, kiro, java, angular, typescript, ia, ai, agente, agent]
-lastReviewed: 2026-11-13
+lastReviewed: 2026-12-10
 draft: false
 ---

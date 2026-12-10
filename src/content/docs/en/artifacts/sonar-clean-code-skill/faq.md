@@ -7,7 +7,7 @@ sidebar:
 
 ## Does the offline check prove full profile compliance?
 
-No. It checks approximately 29 of 607 Java rules and 13 of 184 TypeScript rules. SonarQube is authoritative. Read the [profile reference](./reference/perfiles/).
+No. It checks approximately 42 of 607 Java rules and 15 of 184 TypeScript rules. SonarQube is authoritative. Read the [profile reference](./reference/perfiles/).
 
 ## Which coverage must reach 90%?
 

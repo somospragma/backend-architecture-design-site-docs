@@ -42,7 +42,7 @@ La skill es extensible: cada perfil vive en su propia carpeta de `profiles/` y l
    | `excludeDirs` | Carpetas que no se analizan (`.venv`, `__pycache__`...) |
    | `testPathMarkers`, `testFileSuffixes` | Cómo reconocer pruebas, por ejemplo `["/tests/"]` y `["_test.py"]` |
    | `analyzer` | `none` (solo informa reglas), `generic` (S103 y S104) o un analizador propio |
-   | `forbidden` | APIs prohibidas del perfil: `{"rule": "<clave>", "regex": "<expresión>", "message": "<texto>"}`. Solo agrega reglas que existan en el XML y cuya clave hayas verificado |
+   | `forbidden` | APIs prohibidas del perfil: `{"rule": "<clave>", "regex": "<expresión>", "message": "<texto>"}`, más `"text": true` si la expresión debe ver el contenido de los literales y `"level": "AVISO"` si es una heurística. Solo agrega reglas que existan en el XML y cuya clave hayas verificado |
    | `coverage` | `format` (`jacoco` o `lcov`), `report` (ruta relativa al proyecto) y `command` |
    | `thresholdParams` | Lista `{ "rule": "S138", "param": "max", "label": "..." }` de los parámetros del XML que quieres documentar |
 

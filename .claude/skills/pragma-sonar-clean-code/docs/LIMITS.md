@@ -14,7 +14,7 @@ Consecuencias:
 
 ## El verificador estático no cubre todas las reglas
 
-`verificar_umbrales.py` aproxima unas pocas decenas de reglas con expresiones regulares y conteo de llaves, no con el análisis semántico de Sonar. En la lectura del 2026-11-13 verifica 29 de las 607 reglas del perfil Java y 13 de las 184 del perfil TypeScript. El resto (reglas de `findsecbugs`, `findbugs`, `fb-contrib`, flujo de datos, nulos, recursos, inyecciones...) solo las detecta Sonar. El informe lo repite en cada ejecución y `--listar-no-verificables` muestra cuáles.
+`verificar_umbrales.py` aproxima unas pocas decenas de reglas con expresiones regulares y conteo de llaves, no con el análisis semántico de Sonar. En la versión 0.2.0 verifica 42 de las 607 reglas del perfil Java y 15 de las 184 del perfil TypeScript. El resto (reglas de `findsecbugs`, `findbugs`, `fb-contrib`, flujo de datos, nulos, recursos, inyecciones...) solo las detecta Sonar. El informe lo repite en cada ejecución y `--listar-no-verificables` muestra cuáles.
 
 Además:
 
@@ -25,6 +25,10 @@ Además:
 - El verificador no lee `sonar.sources`, `sonar.tests` ni la configuración del pipeline. De `sonar.exclusions` solo lee los valores literales de `build.gradle`, `build.gradle.kts` y `sonar-project.properties` de la raíz (se ignoran los que usan variables como `${...}`) y trata los patrones relativos a la raíz. Si tu proyecto excluye rutas de otra forma, pásalas con `--excluir '<patrón>'`.
 - Analiza todo `src/main` y `src/test` que encuentre, incluidos archivos generados o ignorados por git. No edites ese código solo para quitar un hallazgo del verificador: confirma primero en Sonar.
 - Los AVISO no cambian el código de salida.
+- Las APIs prohibidas de `forbidden` se buscan por expresión regular, no por tipo resuelto. Aparece cualquier mención, también en un `import`, de `TrustStrategy` y `X509TrustManager`: el verificador no distingue una implementación permisiva (`checkServerTrusted` vacío) de una correcta, y eso lo confirma Sonar.
+- Los algoritmos débiles (`DES`, `DESede`, `RC4`, `MD5`, `SHA-1`, `AES` sin modo o con `ECB`) se detectan solo cuando el nombre es un literal en `Cipher.getInstance(...)` o `MessageDigest.getInstance(...)`. Si el algoritmo llega por una variable o una propiedad, no se ve.
+- Son heurísticas con nivel AVISO: CSRF desactivado, SQL armado por concatenación en la llamada, `Runtime.exec` con argumento no literal, secretos literales en `.java`, `new Random()` y `Math.random()`, `MD5`/`SHA-1` y `finally` con salto en TypeScript. Pueden dar falsos positivos y falsos negativos.
+- No detecta: `catch` vacíos (S1186), cierre de recursos (S2095), nulos (S2259), flujo de datos, SQL concatenado en varias sentencias, el modo de cifrado elegido con una variable, ni secretos fuera de los `.java` y `.ts` (por ejemplo `application.yaml`).
 
 Un resultado "sin errores estáticos" reduce el riesgo antes de subir el código. No sustituye al análisis de Sonar.
 

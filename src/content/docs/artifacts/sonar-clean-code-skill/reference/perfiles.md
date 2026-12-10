@@ -18,8 +18,8 @@ Las cantidades salen de los elementos `<rule>` de cada XML autorizado. `profile.
 
 | Perfil | Reglas con chequeo offline aproximado | Reglas que requieren SonarQube |
 |---|---:|---:|
-| Java | 29 de 607, `4,8 %` | 578 |
-| TypeScript | 13 de 184, `7,1 %` | 171 |
+| Java | 42 de 607, `6,9 %` | 565 |
+| TypeScript | 15 de 184, `8,2 %` | 169 |
 
 El chequeo offline usa expresiones regulares y conteos de estructura. Puede encontrar APIs prohibidas, tamaños, nombres y algunos patrones de seguridad, pero no reproduce el AST, el flujo de datos ni los plugins del servidor.
 

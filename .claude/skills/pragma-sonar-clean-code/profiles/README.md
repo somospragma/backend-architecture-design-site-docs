@@ -27,7 +27,7 @@ Los números salen de contar las reglas de cada XML. La tabla ampliada, con fuen
 | `deprecated`, `deprecationNote`, `successor` | Estado del perfil. `successor` queda en `null` hasta que lo confirmes en Sonar |
 | `sourceExtensions`, `excludeDirs`, `testPathMarkers`, `testFileSuffixes` | Qué archivos analiza el verificador y cuáles son pruebas |
 | `analyzer` | `java`, `typescript`, `generic` (solo S103 y S104) o `none` |
-| `forbidden` | APIs prohibidas: regla, expresión regular y mensaje. Se aplican solo si la regla está activa en el XML |
+| `forbidden` | APIs prohibidas: regla, expresión regular y mensaje. Se aplican solo si la regla está activa en el XML. Campos opcionales: `text: true` busca en el código sin comentarios pero con el contenido de los literales (por ejemplo `Cipher.getInstance("DES")`), y `level: "AVISO"` marca una heurística que no hace fallar el verificador |
 | `coverage` | Meta, formato (`jacoco` o `lcov`), ruta del informe y comando |
 | `thresholdParams` y `thresholds` | Qué parámetros del XML se documentan, y su valor actual |
 

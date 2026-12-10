@@ -8,6 +8,8 @@
 # - Nunca se acepta por argumento de linea de comandos ni se imprime.
 # - Se envia a curl por stdin (-K -), asi no aparece en la lista de procesos.
 
+# Los scripts de Python no escriben bytecode: la carpeta instalada queda limpia y run-tests.sh es repetible.
+export PYTHONDONTWRITEBYTECODE=1
 SQ_KEYCHAIN_SERVICE="${SONARQUBE_KEYCHAIN_SERVICE:-sonarqube-bancolombia}"
 SQ_TOKEN_FILE="${SONARQUBE_TOKEN_FILE:-$HOME/.config/sonarqube-bancolombia/token}"
 SQ_TOKEN=""

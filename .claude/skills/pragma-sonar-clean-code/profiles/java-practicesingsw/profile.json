@@ -71,6 +71,94 @@
       "rule": "java_avoid_x509_trust_manager",
       "regex": "\\bX509TrustManager\\b",
       "message": "API prohibida: X509TrustManager"
+    },
+    {
+      "rule": "DES_USAGE",
+      "regex": "getInstance\\s*\\(\\s*\"DES(?:/[^\"]*)?\"",
+      "message": "Cifrado DES prohibido (usa AES/GCM/NoPadding)",
+      "text": true
+    },
+    {
+      "rule": "TDES_USAGE",
+      "regex": "getInstance\\s*\\(\\s*\"(?:DESede|TripleDES)(?:/[^\"]*)?\"",
+      "message": "Cifrado 3DES prohibido (usa AES/GCM/NoPadding)",
+      "text": true
+    },
+    {
+      "rule": "ECB_MODE",
+      "regex": "getInstance\\s*\\(\\s*\"(?:[A-Za-z0-9]+/ECB/[^\"]*|AES)\"",
+      "message": "Modo ECB (o AES sin modo, que usa ECB) prohibido (usa AES/GCM/NoPadding)",
+      "text": true
+    },
+    {
+      "rule": "S5547",
+      "regex": "getInstance\\s*\\(\\s*\"(?:RC2|RC4|ARCFOUR|Blowfish)(?:/[^\"]*)?\"",
+      "message": "Algoritmo de cifrado debil (usa AES/GCM/NoPadding)",
+      "text": true
+    },
+    {
+      "rule": "WEAK_MESSAGE_DIGEST_MD5",
+      "regex": "(?:getInstance\\s*\\(\\s*\"MD5\"|DigestUtils\\s*\\.\\s*md5\\w*\\s*\\()",
+      "message": "Hash MD5 prohibido (usa SHA-256 o superior)",
+      "text": true
+    },
+    {
+      "rule": "WEAK_MESSAGE_DIGEST_SHA1",
+      "regex": "(?:getInstance\\s*\\(\\s*\"SHA-?1\"|DigestUtils\\s*\\.\\s*sha1\\w*\\s*\\()",
+      "message": "Hash SHA-1 prohibido (usa SHA-256 o superior)",
+      "text": true
+    },
+    {
+      "rule": "PERMISSIVE_CORS",
+      "regex": "(?:allowedOrigins|allowedOriginPatterns|addAllowedOrigin|addAllowedOriginPattern)\\s*\\(\\s*\"\\*\"",
+      "message": "CORS con origen comodin \"*\" (lista origenes explicitos)",
+      "text": true
+    },
+    {
+      "rule": "PERMISSIVE_CORS",
+      "regex": "@CrossOrigin\\s*\\(\\s*(?:origins\\s*=\\s*)?\"\\*\"",
+      "message": "@CrossOrigin con origen comodin \"*\" (lista origenes explicitos)",
+      "text": true
+    },
+    {
+      "rule": "S1181",
+      "regex": "catch\\s*\\([^)]*\\b(?:Throwable|Error)\\b[^)]*\\)",
+      "message": "catch de Throwable o Error (captura Exception o un tipo especifico)",
+      "text": true
+    },
+    {
+      "rule": "SPRING_CSRF_PROTECTION_DISABLED",
+      "regex": "csrf\\s*\\(\\s*(?:\\)\\s*\\.\\s*disable\\s*\\(|\\w+\\s*->\\s*\\w+\\s*\\.\\s*disable\\s*\\(|[\\w.]+::\\s*disable)",
+      "message": "CSRF desactivado (solo es valido en una API sin estado con token; confirma en Sonar)",
+      "text": true,
+      "level": "AVISO"
+    },
+    {
+      "rule": "SQL_INJECTION",
+      "regex": "(?:executeQuery|executeUpdate|prepareStatement|createQuery|createNativeQuery|queryForObject|queryForList)\\s*\\(\\s*\"[^\"]*\"\\s*\\+",
+      "message": "Consulta SQL armada por concatenacion (usa parametros; heuristica)",
+      "text": true,
+      "level": "AVISO"
+    },
+    {
+      "rule": "COMMAND_INJECTION",
+      "regex": "Runtime\\s*\\.\\s*getRuntime\\s*\\(\\s*\\)\\s*\\.\\s*exec\\s*\\(\\s*[^\"\\s)]",
+      "message": "Runtime.exec con argumento no literal (valida la entrada; heuristica)",
+      "text": true,
+      "level": "AVISO"
+    },
+    {
+      "rule": "S6418",
+      "regex": "(?i)\\b[\\w$]*(?:password|passwd|pwd|passphrase|api_?key|credential|secret|token)[\\w$]*\\s*=\\s*\"[^\"\\s][^\"]*\"",
+      "message": "Posible secreto literal (mueve a variable de entorno o gestor de secretos; heuristica)",
+      "text": true,
+      "level": "AVISO"
+    },
+    {
+      "rule": "S2245",
+      "regex": "\\bnew\\s+(?:java\\.util\\.)?Random\\s*\\(|\\bMath\\s*\\.\\s*random\\s*\\(",
+      "message": "Generador pseudoaleatorio no criptografico (para tokens, claves o IV usa SecureRandom; heuristica)",
+      "level": "AVISO"
     }
   ],
   "coverage": {
