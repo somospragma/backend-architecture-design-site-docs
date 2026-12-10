@@ -14,7 +14,8 @@
 # Con --project DIR instala dentro del proyecto: .kiro/skills, .gemini/skills, .claude/skills
 # o .github/skills (Copilot).
 #
-# Si el destino ya existe NO se pisa: se renombra a <destino>.bak-AAAAMMDD-HHMMSS.
+# Si el destino ya existe NO se pisa: se mueve a ~/.pragma-sonar-clean-code/backups/ (fuera de los
+# directorios donde los asistentes descubren skills, para que nunca activen una copia vieja con el mismo name).
 # Antes de copiar se ejecuta check-no-secrets.sh sobre el artefacto; si encuentra algo, aborta.
 # No se copian metadatos Git, caches, dependencias, salidas, respaldos ni ejemplos negativos.
 set -euo pipefail
@@ -71,12 +72,14 @@ printf 'Comprobando que el artefacto no contiene secretos...\n'
 "$SQ_SCRIPT_DIR/check-no-secrets.sh" "$ORIGEN" || die "Se encontraron posibles secretos. No se instala nada."
 
 TS="$(date +%Y%m%d-%H%M%S)"
+RESPALDOS="${PRAGMA_SONAR_BACKUP_DIR:-$HOME/.pragma-sonar-clean-code/backups}"
 for destino in "${DESTINOS[@]}"; do
   case "$destino/" in "$ORIGEN"/*) die "El destino queda dentro del origen: $destino" ;; esac
   [ "$destino" != "$ORIGEN" ] || die "El destino es el mismo que el origen."
   printf '\n-> %s\n' "$destino"
   if [ -e "$destino" ]; then
-    printf '   ya existe: se respaldara en %s.bak-%s\n' "$destino" "$TS"
+    RESPALDO="$RESPALDOS/${destino//\//_}.bak-$TS"
+    printf '   ya existe: se respaldara fuera del directorio de skills, en %s\n' "$RESPALDO"
   fi
   if [ "$DRY_RUN" -eq 1 ]; then
     printf '   (--dry-run) no se copia nada\n'
@@ -84,7 +87,8 @@ for destino in "${DESTINOS[@]}"; do
   fi
   mkdir -p "$(dirname "$destino")"
   if [ -e "$destino" ]; then
-    mv "$destino" "$destino.bak-$TS"
+    mkdir -p "$RESPALDOS"
+    mv "$destino" "$RESPALDO"
   fi
   mkdir -p "$destino"
   tar -C "$ORIGEN" \

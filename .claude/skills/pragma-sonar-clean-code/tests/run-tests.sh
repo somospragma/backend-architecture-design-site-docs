@@ -364,6 +364,42 @@ contiene "reglas mandatorias: ts malo detecta S4790" "[AVISO] S4790"
 contiene "reglas mandatorias: ts malo detecta S1143" "[AVISO] S1143"
 run "reglas mandatorias: ts bueno sin avisos" 0 python3 "$V" --raiz "$MANDATORIAS/ts-bueno" --detalle
 contiene "reglas mandatorias: ts bueno 0 avisos" "ERRORES: 0 | AVISOS: 0"
+python3 - "$MANDATORIAS" <<'PY'
+import sys, pathlib
+raiz = pathlib.Path(sys.argv[1])
+j = raiz / "capitalizacion/src/main/java/ejemplo/Cap.java"
+j.parent.mkdir(parents=True)
+j.write_text("\n".join([
+    "package ejemplo;",
+    "public class Cap {",
+    "    void a() throws Exception {",
+    '        javax.crypto.Cipher.getInstance("des");',
+    '        javax.crypto.Cipher.getInstance("Desede");',
+    '        javax.crypto.Cipher.getInstance("aes/ecb/PKCS5Padding");',
+    '        javax.crypto.Cipher.getInstance("aes");',
+    '        javax.crypto.Cipher.getInstance("Rc4");',
+    '        java.security.MessageDigest.getInstance("md5");',
+    '        java.security.MessageDigest.getInstance("Sha-1");',
+    "    }",
+    "}",
+]) + "\n", encoding="utf-8")
+t = raiz / "ts-capitalizacion/src/hash.ts"
+t.parent.mkdir(parents=True)
+t.write_text("import { createHash } from 'crypto';\n"
+             "export const a = (d: string) => createHash('MD5').update(d).digest('hex');\n"
+             "export const b = (d: string) => createHash('Sha1').update(d).digest('hex');\n"
+             "export const c = (d: string) => createHash('md5').update(d).digest('hex');\n", encoding="utf-8")
+PY
+run "capitalizacion: java con algoritmos debiles en minuscula/mixta falla" 1 python3 "$V" --raiz "$MANDATORIAS/capitalizacion" --detalle
+for REGLA in "L4    [ERROR] DES_USAGE" "L5    [ERROR] TDES_USAGE" "L6    [ERROR] ECB_MODE" \
+  "L7    [ERROR] ECB_MODE" "L8    [ERROR] S5547" "L9    [ERROR] WEAK_MESSAGE_DIGEST_MD5" \
+  "L10   [ERROR] WEAK_MESSAGE_DIGEST_SHA1"; do
+  contiene "capitalizacion: java detecta $REGLA" "$REGLA"
+done
+run "capitalizacion: ts con MD5/Sha1/md5 avisa" 0 python3 "$V" --raiz "$MANDATORIAS/ts-capitalizacion" --detalle
+contiene "capitalizacion: ts MD5 (linea 2)" "L2    [AVISO] S4790"
+contiene "capitalizacion: ts Sha1 (linea 3)" "L3    [AVISO] S4790"
+contiene "capitalizacion: ts md5 (linea 4)" "L4    [AVISO] S4790"
 run "verificador no deja __pycache__ en la skill" 0 test -z "$(find "$RAIZ" -name __pycache__ -print -quit)"
 run "perfil desconocido" 2 python3 "$V" --raiz "$RAIZ/examples/java/bueno" --perfil no-existe
 run "reporta reglas no verificables" 0 python3 "$V" --raiz "$RAIZ/examples/java/bueno" --listar-no-verificables
@@ -544,8 +580,8 @@ run "token sin SONARQUBE_URL: sonar-check exige la URL" 2 env SONARQUBE_TOKEN="$
 contiene "indica que falta SONARQUBE_URL" "Falta SONARQUBE_URL"
 run "token sin SONARQUBE_URL: quality-gate exige la URL" 2 env SONARQUBE_TOKEN="$FAKE_TOKEN" "$S/quality-gate.sh" proy
 run "token sin SONARQUBE_URL: sync-profiles exige la URL" 2 env SONARQUBE_TOKEN="$FAKE_TOKEN" "$S/sync-profiles.sh"
-run "servidor inalcanzable: sync-profiles sale con 2, no con 1" 2 env SONARQUBE_TOKEN="$FAKE_TOKEN" SONARQUBE_URL="https://127.0.0.1:9" SONARQUBE_TIMEOUT=5 "$S/sync-profiles.sh"
-contiene "servidor inalcanzable: lo dice como error de red" "Error de red"
+run "servidor inalcanzable: sync-profiles sale con 4, no con 1" 4 env SONARQUBE_TOKEN="$FAKE_TOKEN" SONARQUBE_URL="https://127.0.0.1:9" SONARQUBE_TIMEOUT=5 "$S/sync-profiles.sh"
+contiene "servidor inalcanzable: pide conectar la VPN" "conecta la VPN"
 no_contiene "servidor inalcanzable: no afirma diferencias" "RESULTADO: hay diferencias"
 run "SONARQUBE_URL sin https se rechaza" 2 env SONARQUBE_TOKEN="$FAKE_TOKEN" SONARQUBE_URL="http://sonar.example.com" "$S/sonar-check.sh" proy
 run "setup-token --dry-run usa el marcador de URL" 0 "$S/setup-token.sh" --dry-run
@@ -612,10 +648,40 @@ if [ -f "$TMP/c.pem" ]; then
   sleep 1
   run "mock limpio: sonar-check pasa" 0 "$S/sonar-check.sh" proy --branch main
   contiene "resultado limpio" "RESULTADO: LIMPIO"
+  # TLS: el certificado del mock es autofirmado y sin CA bundle debe fallar con el codigo dedicado 5
+  run "TLS sin CA bundle: sonar-check sale 5" 5 env -u SONARQUBE_CA_BUNDLE "$S/sonar-check.sh" proy --branch main
+  contiene "TLS: remite a SONARQUBE_CA_BUNDLE" "SONARQUBE_CA_BUNDLE"
+  contiene "TLS: no sugiere desactivar la verificacion" "No desactives la verificacion TLS"
+  run "TLS sin CA bundle: quality-gate sale 5" 5 env -u SONARQUBE_CA_BUNDLE "$S/quality-gate.sh" proy
+  run "TLS sin CA bundle: sync-profiles sale 5" 5 env -u SONARQUBE_CA_BUNDLE "$S/sync-profiles.sh"
+  run "TLS sin CA bundle: setup-token --status sale 5" 5 env -u SONARQUBE_CA_BUNDLE "$S/setup-token.sh" --status
 else
   printf 'SKIP  no hay openssl: no se prueba contra el servidor falso\n'
 fi
 unset SONARQUBE_URL SONARQUBE_CA_BUNDLE SONARQUBE_TOKEN
+
+printf '\n== 7b. Servidor inalcanzable: aviso de VPN y codigo de salida 4 ==\n'
+PUERTO_CERRADO="$(python3 -c "import socket; s=socket.socket(); s.bind(('127.0.0.1',0)); print(s.getsockname()[1]); s.close()")"
+for SCRIPT in sonar-check.sh quality-gate.sh sync-profiles.sh; do
+  if [ "$SCRIPT" = sync-profiles.sh ]; then ARG_PROY="--apply"; else ARG_PROY="proy"; fi
+  run "sin red: $SCRIPT sale 4" 4 env SONARQUBE_URL="https://127.0.0.1:$PUERTO_CERRADO" SONARQUBE_TOKEN="$FAKE_TOKEN" "$S/$SCRIPT" "$ARG_PROY"
+  contiene "sin red: $SCRIPT avisa de la VPN" "conecta la VPN"
+  contiene "sin red: $SCRIPT nombra la URL configurada" "https://127.0.0.1:$PUERTO_CERRADO"
+  no_contiene "sin red: $SCRIPT no imprime el token" "$FAKE_TOKEN"
+done
+run "sin red: setup-token --status sale 4" 4 env SONARQUBE_URL="https://127.0.0.1:$PUERTO_CERRADO" SONARQUBE_TOKEN="$FAKE_TOKEN" "$S/setup-token.sh" --status
+contiene "sin red: setup-token avisa de la VPN" "conecta la VPN"
+run "sin red: DNS inexistente sale 4" 4 env SONARQUBE_URL="https://sonar.invalid" SONARQUBE_TOKEN="$FAKE_TOKEN" "$S/sonar-check.sh" proy
+python3 - "$PUERTO_CERRADO" <<'PY' &
+import socket, sys, time
+s = socket.socket(); s.bind(("127.0.0.1", int(sys.argv[1]))); s.listen(8)
+time.sleep(20)
+PY
+COLGADO_PID=$!
+sleep 1
+run "sin red: timeout simulado sale 4 rapido" 4 env SONARQUBE_PREFLIGHT_TIMEOUT=2 SONARQUBE_URL="https://127.0.0.1:$PUERTO_CERRADO" SONARQUBE_TOKEN="$FAKE_TOKEN" "$S/sonar-check.sh" proy
+contiene "timeout: avisa de la VPN" "conecta la VPN"
+kill "$COLGADO_PID" 2>/dev/null; wait "$COLGADO_PID" 2>/dev/null || true
 
 printf '\n== 8. Instalacion ==\n'
 CASA="$TMP/casa"
@@ -629,6 +695,9 @@ run "no copia ejemplos negativos" 0 test ! -e "$CASA/.kiro/skills/pragma-sonar-c
 run "no copia caches ni salidas" 0 test ! -e "$CASA/.kiro/skills/pragma-sonar-clean-code/node_modules"
 run "install de nuevo respalda" 0 env HOME="$CASA" "$S/install.sh" --kiro
 contiene "avisa del respaldo" ".bak-"
+run "respaldo fuera del directorio de skills" 0 test -z "$(find "$CASA/.kiro/skills" -maxdepth 1 -name '*.bak-*' -print -quit)"
+run "unica skill con ese name en el directorio de descubrimiento" 0 test "$(find "$CASA/.kiro/skills" -name SKILL.md | wc -l | tr -d ' ')" = "1"
+run "el respaldo existe en ~/.pragma-sonar-clean-code/backups" 0 test -n "$(find "$CASA/.pragma-sonar-clean-code/backups" -maxdepth 1 -name '*.bak-*' -print -quit)"
 run "install en proyecto" 0 "$S/install.sh" --claude --project "$TMP/casa"
 run "SKILL.md en .claude/skills" 0 test -f "$CASA/.claude/skills/pragma-sonar-clean-code/SKILL.md"
 

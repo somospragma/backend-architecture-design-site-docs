@@ -72,6 +72,42 @@ sq_need_url() {
   [ -n "$SQ_URL" ] || sq_die "Falta SONARQUBE_URL. Define la URL HTTPS de tu servidor SonarQube, la misma de sonar.host.url en tu pipeline. Ejemplo: export SONARQUBE_URL=https://sonar.example.com"
 }
 
+# Codigos de salida dedicados a la conectividad (los usan todos los scripts que consultan Sonar):
+#   4 = servidor inalcanzable (timeout, DNS, conexion rechazada): normalmente falta la VPN o la red corporativa.
+#   5 = fallo TLS del certificado: usa SONARQUBE_CA_BUNDLE (nunca desactives la verificacion).
+SQ_EXIT_SIN_RED=4
+SQ_EXIT_TLS=5
+# Comprobacion previa de alcance (timeout corto, SONARQUBE_PREFLIGHT_TIMEOUT, 10 s por defecto) contra
+# $SQ_URL/api/system/status. Termina el script con 4 (sin red), 5 (TLS) o 2 (HTTP 401/403/otro);
+# con HTTP 200 no hace nada y el script continua. No imprime el token ni la salida del servidor.
+sq_preflight() {
+  local rc=0 code="" url="$SQ_URL" t="${SONARQUBE_PREFLIGHT_TIMEOUT:-10}"
+  local -a args
+  args=(-sS --proto '=https' --tlsv1.2 --max-time "$t" -o /dev/null -w '%{http_code}')
+  if [ -n "${SONARQUBE_CA_BUNDLE:-}" ]; then
+    [ -f "$SONARQUBE_CA_BUNDLE" ] || sq_die "SONARQUBE_CA_BUNDLE no apunta a un archivo existente."
+    args+=(--cacert "$SONARQUBE_CA_BUNDLE")
+  fi
+  code="$(curl "${args[@]}" "$url/api/system/status" 2>/dev/null)" || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    case "$rc" in
+      35 | 51 | 58 | 59 | 60 | 66 | 77 | 82 | 83 | 90 | 91)
+        sq_err "Fallo TLS al conectar con $url (curl $rc): el certificado no es de confianza para este equipo."
+        sq_err "Si tu organizacion usa una CA corporativa, apunta SONARQUBE_CA_BUNDLE a su archivo PEM. No desactives la verificacion TLS."
+        exit "$SQ_EXIT_TLS" ;;
+      *)
+        sq_err "No se pudo alcanzar SonarQube en $url (curl $rc). Este servidor suele requerir VPN o red corporativa: conecta la VPN y vuelve a intentarlo."
+        sq_err "Mientras tanto, usa el verificador estatico offline (scripts/verificar_umbrales.py)."
+        exit "$SQ_EXIT_SIN_RED" ;;
+    esac
+  fi
+  case "$code" in
+    200) return 0 ;;
+    401 | 403) sq_err "HTTP $code en $url: el servidor exige credenciales validas. Revisa tu token (scripts/setup-token.sh, docs/TOKEN.md)."; exit 2 ;;
+    *) sq_err "SonarQube respondio HTTP $code en $url/api/system/status; el servicio puede estar caido o la URL no ser la correcta."; exit 2 ;;
+  esac
+}
+
 # Permisos octales del archivo (macOS y Linux difieren en stat).
 sq_file_mode() {
   if [ "$(uname -s)" = "Darwin" ]; then
@@ -191,7 +227,7 @@ sq_check_http() {
   local code="$1" out="$2" detalle=""
   case "$code" in
     200) return 0 ;;
-    000) sq_err "Sin respuesta del servidor. Revisa la VPN, la URL (SONARQUBE_URL) y la CA (SONARQUBE_CA_BUNDLE)." ;;
+    000) sq_err "Sin respuesta del servidor. Si perdiste la conexion, conecta la VPN o la red corporativa; revisa tambien la URL (SONARQUBE_URL) y la CA (SONARQUBE_CA_BUNDLE)." ;;
     401) sq_err "HTTP 401: el token no es valido o expiro. Genera uno nuevo y ejecuta scripts/setup-token.sh (ver docs/TOKEN.md)." ;;
     403) sq_err "HTTP 403: tu usuario no tiene permiso sobre este recurso." ;;
     404) sq_err "HTTP 404: no existe ese proyecto, rama o PR en Sonar (o aun no se ha analizado)." ;;

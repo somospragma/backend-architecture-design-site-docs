@@ -13,13 +13,15 @@
 #   1  hay pendientes (issues, hotspots, gate fallido o cobertura menor a la meta)
 #   2  error de uso, de red o de autenticacion
 #   3  sin token: solo se corrio el verificador estatico offline y salio limpio (Sonar NO se consulto)
+#   4  SonarQube inalcanzable (timeout, DNS, conexion rechazada): conecta la VPN o la red corporativa
+#   5  fallo TLS del certificado: usa SONARQUBE_CA_BUNDLE (nunca desactives la verificacion)
 set -euo pipefail
 
 SQ_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 source "$SQ_SCRIPT_DIR/lib/common.sh"
 
-usage() { sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 PROJECT_KEY_ARG=""
 BRANCH=""
@@ -76,6 +78,7 @@ if ! sq_resolve_token; then
 fi
 sq_need_url
 sq_need_curl
+sq_preflight
 
 KEY_ENC="$(sq_urlencode "$PROJECT_KEY")"
 if [ -n "$PR" ]; then

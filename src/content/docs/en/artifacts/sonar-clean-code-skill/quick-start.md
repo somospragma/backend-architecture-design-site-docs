@@ -71,6 +71,10 @@ SKILL_DIR="$HOME/.kiro/skills/pragma-sonar-clean-code"
 
 `sonar-check.sh` exits with `0` only when the gate is `OK`, there are no issues or hotspots to review, and applicable overall coverage reaches `90%`. Without configured access it exits with `3` and clearly reports that only the offline check ran.
 
+:::caution[Do you need the VPN?]
+If you see "No se pudo alcanzar SonarQube… conecta la VPN" (the script messages are in Spanish), the script exited with code `4`: your machine cannot reach the server. Connect the VPN or corporate network and run the command again. The offline check keeps working meanwhile. Code `5` means the certificate is not trusted: set `SONARQUBE_CA_BUNDLE` to your CA's PEM file and never turn TLS verification off.
+:::
+
 ## Next steps
 
 - Follow the [Java migration guide](./guides/migracion-java/).

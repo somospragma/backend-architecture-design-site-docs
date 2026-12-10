@@ -65,12 +65,13 @@ validate_token() {
   sq_need_curl
   sq_need_python
   out="$SQ_TMP/validate.json"
+  sq_preflight
   SQ_TOKEN="$1"
   code="$(sq_get "$SQ_URL/api/authentication/validate" "$out")"
   SQ_TOKEN=""
   case "$code" in
     200) python3 "$SQ_SCRIPT_DIR/lib/sonar_json.py" valid "$out" ;;
-    000) sq_err "Sin respuesta del servidor: revisa la VPN y SONARQUBE_URL."; return 2 ;;
+    000) sq_err "Sin respuesta del servidor: conecta la VPN o la red corporativa y revisa SONARQUBE_URL."; return 2 ;;
     401) sq_err "El servidor rechazo el token (HTTP 401): copiaste mal el valor o expiro."; return 1 ;;
     *) sq_err "HTTP $code al validar el token."; return 1 ;;
   esac

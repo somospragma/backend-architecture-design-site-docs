@@ -49,7 +49,7 @@ scripts/sonar-check.sh my-project --branch main --min-coverage 90 --max 50
 scripts/sonar-check.sh my-project --pr 42
 ```
 
-Options: positional `PROJECT_KEY`, `--branch BRANCH`, `--pr NUMBER`, `--min-coverage N`, `--max N`, `--raiz DIR`, `-h`, and `--help`. Defaults are the detected project and branch, coverage `SONAR_MIN_COVERAGE` or `90`, and `30` displayed items. Exit codes: `0` clean; `1` pending findings or offline errors; `2` usage, missing `SONARQUBE_URL`, network, authentication, or response error; `3` no credential and a clean offline fallback.
+Options: positional `PROJECT_KEY`, `--branch BRANCH`, `--pr NUMBER`, `--min-coverage N`, `--max N`, `--raiz DIR`, `-h`, and `--help`. Defaults are the detected project and branch, coverage `SONAR_MIN_COVERAGE` or `90`, and `30` displayed items. Exit codes: `0` clean; `1` pending findings or offline errors; `2` usage, missing `SONARQUBE_URL`, network, authentication, or response error; `3` no credential and a clean offline fallback; `4` SonarQube unreachable (timeout, DNS, or refused connection): connect the VPN or corporate network; `5` TLS certificate failure: use `SONARQUBE_CA_BUNDLE`.
 
 ## quality-gate.sh
 
@@ -59,7 +59,7 @@ scripts/quality-gate.sh my-project --pr 42
 scripts/quality-gate.sh --name "Quality Gates - Nuevos" --solo-condiciones
 ```
 
-Options: positional `PROJECT_KEY`, `--branch BRANCH`, `--pr NUMBER`, `--name GATE`, `--solo-condiciones`, `-h`, and `--help`. Exit codes: `0` for `OK` or conditions only; `1` for a failed gate; `2` for an error; `3` without configured access.
+Options: positional `PROJECT_KEY`, `--branch BRANCH`, `--pr NUMBER`, `--name GATE`, `--solo-condiciones`, `-h`, and `--help`. Exit codes: `0` for `OK` or conditions only; `1` for a failed gate; `2` for an error; `3` without configured access; `4` SonarQube unreachable (timeout, DNS, or refused connection): connect the VPN or corporate network; `5` TLS certificate failure: use `SONARQUBE_CA_BUNDLE`.
 
 ## sync-profiles.sh
 
@@ -70,7 +70,7 @@ scripts/sync-profiles.sh --offline old.xml new.xml
 scripts/sync-profiles.sh --apply --fecha AAAA-MM-DD
 ```
 
-Options: `--profile ID`, `--project-key KEY`, `--apply`, `--fecha DATE`, `--offline OLD NEW`, `--list`, `-h`, and `--help`. Exit codes: `0` aligned; `1` differences; `2` error, including a network error (nothing is compared then); `3` no credential for live mode.
+Options: `--profile ID`, `--project-key KEY`, `--apply`, `--fecha DATE`, `--offline OLD NEW`, `--list`, `-h`, and `--help`. Exit codes: `0` aligned; `1` differences; `2` error, including a network error (nothing is compared then); `3` no credential for live mode; `4` SonarQube unreachable (timeout, DNS, or refused connection): connect the VPN or corporate network; `5` TLS certificate failure: use `SONARQUBE_CA_BUNDLE`.
 
 ## profile-diff.py
 
@@ -92,7 +92,7 @@ scripts/setup-token.sh --store file --no-validate
 scripts/setup-token.sh --status
 ```
 
-Options: `--store auto|keychain|file`, `--dry-run`, `--status`, `--no-validate`, `-h`, and `--help`. Exit codes: `0` successful; `1` when status finds a rejected value; `2` for usage, validation, or storage errors; `3` when status finds no configuration.
+Options: `--store auto|keychain|file`, `--dry-run`, `--status`, `--no-validate`, `-h`, and `--help`. Exit codes: `0` successful; `1` when status finds a rejected value; `2` for usage, validation, or storage errors; `3` when status finds no configuration; `4` and `5` in `--status` mean the same as above.
 
 ## check-no-secrets.sh
 
@@ -113,3 +113,5 @@ env -u SONARQUBE_TOKEN tests/run-tests.sh
 ```
 
 `tests/mock_sonar.py` provides a local HTTPS fake during tests and never calls the real server. The suite exits with `0` only when every case passes. No script accepts personal access through `--token`.
+## Reachability pre-check and codes 4 and 5
+Before every live query, `sonar-check.sh`, `quality-gate.sh`, `sync-profiles.sh`, and `setup-token.sh --status` call `<SONARQUBE_URL>/api/system/status` with a short limit (`SONARQUBE_PREFLIGHT_TIMEOUT`, `10` seconds by default). If it does not answer, the script prints "No se pudo alcanzar SonarQube en <URL>. Este servidor suele requerir VPN o red corporativa: conecta la VPN y vuelve a intentarlo." (the message is in Spanish) and exits with `4`. A certificate error exits with `5` and points to `SONARQUBE_CA_BUNDLE`; the script never suggests turning TLS verification off. HTTP `401` or `403` exits with `2` and asks you to check your token. With HTTP `200` the script continues.

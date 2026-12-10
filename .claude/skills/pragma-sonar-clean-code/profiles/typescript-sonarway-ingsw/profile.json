@@ -54,7 +54,7 @@
     },
     {
       "rule": "S4790",
-      "regex": "createHash\\s*\\(\\s*['\\\"`](?:md5|sha1|sha-1)['\\\"`]",
+      "regex": "createHash\\s*\\(\\s*['\\\"`](?i:md5|sha1|sha-1)['\\\"`]",
       "message": "Hash MD5 o SHA-1 (usa SHA-256 o superior; hotspot)",
       "text": true,
       "level": "AVISO"

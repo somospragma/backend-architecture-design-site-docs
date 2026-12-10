@@ -74,37 +74,37 @@
     },
     {
       "rule": "DES_USAGE",
-      "regex": "getInstance\\s*\\(\\s*\"DES(?:/[^\"]*)?\"",
+      "regex": "getInstance\\s*\\(\\s*\"(?i:DES)(?:/[^\"]*)?\"",
       "message": "Cifrado DES prohibido (usa AES/GCM/NoPadding)",
       "text": true
     },
     {
       "rule": "TDES_USAGE",
-      "regex": "getInstance\\s*\\(\\s*\"(?:DESede|TripleDES)(?:/[^\"]*)?\"",
+      "regex": "getInstance\\s*\\(\\s*\"(?i:DESede|TripleDES)(?:/[^\"]*)?\"",
       "message": "Cifrado 3DES prohibido (usa AES/GCM/NoPadding)",
       "text": true
     },
     {
       "rule": "ECB_MODE",
-      "regex": "getInstance\\s*\\(\\s*\"(?:[A-Za-z0-9]+/ECB/[^\"]*|AES)\"",
+      "regex": "getInstance\\s*\\(\\s*\"(?:[A-Za-z0-9]+/(?i:ECB)/[^\"]*|(?i:AES))\"",
       "message": "Modo ECB (o AES sin modo, que usa ECB) prohibido (usa AES/GCM/NoPadding)",
       "text": true
     },
     {
       "rule": "S5547",
-      "regex": "getInstance\\s*\\(\\s*\"(?:RC2|RC4|ARCFOUR|Blowfish)(?:/[^\"]*)?\"",
+      "regex": "getInstance\\s*\\(\\s*\"(?i:RC2|RC4|ARCFOUR|Blowfish)(?:/[^\"]*)?\"",
       "message": "Algoritmo de cifrado debil (usa AES/GCM/NoPadding)",
       "text": true
     },
     {
       "rule": "WEAK_MESSAGE_DIGEST_MD5",
-      "regex": "(?:getInstance\\s*\\(\\s*\"MD5\"|DigestUtils\\s*\\.\\s*md5\\w*\\s*\\()",
+      "regex": "(?:getInstance\\s*\\(\\s*\"(?i:MD5)\"|DigestUtils\\s*\\.\\s*md5\\w*\\s*\\()",
       "message": "Hash MD5 prohibido (usa SHA-256 o superior)",
       "text": true
     },
     {
       "rule": "WEAK_MESSAGE_DIGEST_SHA1",
-      "regex": "(?:getInstance\\s*\\(\\s*\"SHA-?1\"|DigestUtils\\s*\\.\\s*sha1\\w*\\s*\\()",
+      "regex": "(?:getInstance\\s*\\(\\s*\"(?i:SHA-?1)\"|DigestUtils\\s*\\.\\s*sha1\\w*\\s*\\()",
       "message": "Hash SHA-1 prohibido (usa SHA-256 o superior)",
       "text": true
     },

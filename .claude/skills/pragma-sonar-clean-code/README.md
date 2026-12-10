@@ -52,7 +52,7 @@ El instalador usa estas rutas:
 | Claude | `--claude` | `~/.claude/skills/pragma-sonar-clean-code` | `DIR/.claude/skills/pragma-sonar-clean-code` |
 | GitHub Copilot | `--copilot` | `~/.copilot/skills/pragma-sonar-clean-code` | `DIR/.github/skills/pragma-sonar-clean-code` |
 
-`--dry-run` muestra los destinos sin copiar. Si ya tienes una instalación, el script la mueve a un respaldo antes de instalar.
+`--dry-run` muestra los destinos sin copiar. Si ya tienes una instalación, el script la mueve a `~/.pragma-sonar-clean-code/backups/` antes de instalar, fuera de los directorios donde los asistentes descubren skills.
 
 ## Uso rápido
 
@@ -100,7 +100,7 @@ SKILL_DIR="$HOME/.kiro/skills/pragma-sonar-clean-code"
 ```
 
 Reemplaza `https://sonar.example.com` por la URL de tu servidor y `my-project` por la clave de tu proyecto en SonarQube.
-`sonar-check.sh` termina con código `0` solo cuando el Quality Gate está en `OK`, no hay issues ni hotspots por revisar y la cobertura general exigida está entre `90 %` y `100 %`. Sin credencial configurada, ejecuta solo la revisión offline y termina con código `3`. La consulta live lee el último análisis que SonarQube ya recibió; no analiza cambios locales sin publicar.
+`sonar-check.sh` termina con código `0` solo cuando el Quality Gate está en `OK`, no hay issues ni hotspots por revisar y la cobertura general exigida está entre `90 %` y `100 %`. Sin credencial configurada, ejecuta solo la revisión offline y termina con código `3`. Si no alcanza el servidor, avisa «conecta la VPN» y termina con código `4`; un fallo de certificado TLS termina con `5` (usa `SONARQUBE_CA_BUNDLE`). La consulta live lee el último análisis que SonarQube ya recibió; no analiza cambios locales sin publicar.
 
 ## Configuración
 
@@ -114,6 +114,7 @@ Reemplaza `https://sonar.example.com` por la URL de tu servidor y `my-project` p
 | `SONARQUBE_KEYCHAIN_SERVICE` | `sonarqube-bancolombia` | Cambia el nombre del servicio usado en Keychain o `secret-tool`. |
 | `SONARQUBE_TOKEN_FILE` | `~/.config/sonarqube-bancolombia/token` | Cambia el archivo local de respaldo. Debe tener permisos `600` o `400`. |
 | `SONARQUBE_TIMEOUT` | `60` | Limita en segundos cada solicitud a SonarQube. |
+| `SONARQUBE_PREFLIGHT_TIMEOUT` | `10` | Limita en segundos la comprobación previa de alcance. Si falla, el script avisa que hace falta la VPN y sale con `4`. |
 | `SONAR_PROJECT_KEY` | `sonar-project.properties` o nombre de la raíz Git | Define la clave si la detección automática no coincide con SonarQube. |
 | `SONAR_MIN_COVERAGE` | `90` | Exige la cobertura general de Sonar. No representa solo cobertura de líneas. |
 

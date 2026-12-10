@@ -56,3 +56,5 @@ The official source is at `.claude/skills/pragma-sonar-clean-code` in the public
 ## Who maintains the artifact?
 
 `jhcaraba_cib` is the owner registered in the entry and is responsible for artifact updates.
+## What does exit code 4 mean and what do I do?
+SonarQube did not answer (timeout, DNS, or refused connection). This server usually requires a VPN or corporate network: connect it and run the command again. Meanwhile use `verificar_umbrales.py`, which needs no network. Code `5` is a TLS certificate failure; set `SONARQUBE_CA_BUNDLE` and never turn verification off.

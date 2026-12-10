@@ -9,7 +9,8 @@
 # y api/qualitygates/project_status (estado en la rama o PR). Con --name se salta la
 # busqueda del gate asignado y solo muestra las condiciones de ese gate.
 #
-# Codigos de salida: 0 gate OK (o --solo-condiciones), 1 gate fallido, 2 error, 3 sin token.
+# Codigos de salida: 0 gate OK (o --solo-condiciones), 1 gate fallido, 2 error, 3 sin token,
+# 4 SonarQube inalcanzable (conecta la VPN), 5 fallo TLS (SONARQUBE_CA_BUNDLE).
 set -euo pipefail
 
 SQ_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -56,6 +57,7 @@ if ! sq_resolve_token; then
 fi
 sq_need_url
 sq_need_curl
+sq_preflight
 
 PJ="$SQ_SCRIPT_DIR/lib/sonar_json.py"
 KEY_ENC="$(sq_urlencode "$PROJECT_KEY")"

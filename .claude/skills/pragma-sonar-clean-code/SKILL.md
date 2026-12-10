@@ -75,7 +75,7 @@ scripts/sonar-check.sh <PROJECT_KEY> --branch <rama>
 scripts/sonar-check.sh <PROJECT_KEY> --pr <numero>
 ```
 
-Muestra Quality Gate, issues, hotspots y cobertura. Sale con 0 solo si todo está limpio. Con 3 significa "sin token, Sonar no se consultó". Las condiciones del gate: `scripts/quality-gate.sh`.
+Muestra Quality Gate, issues, hotspots y cobertura. Sale con 0 solo si todo está limpio. Con 3 significa "sin token, Sonar no se consultó". Con 4 el servidor no es alcanzable: **avisa al usuario que conecte la VPN o la red corporativa y vuelva a intentarlo**, y mientras tanto sigue con el verificador estático offline (paso 3), aclarando que Sonar no se consultó. Con 5 es un fallo del certificado TLS: indícale `SONARQUBE_CA_BUNDLE` y nunca propongas desactivar la verificación. Estos códigos valen también para `quality-gate.sh`, `sync-profiles.sh` y `setup-token.sh --status`. Las condiciones del gate: `scripts/quality-gate.sh`.
 
 Sonar solo ve lo que el pipeline ya analizó en esa rama o PR ([docs/LIMITS.md](docs/LIMITS.md)). Si acabas de cambiar código, dile al usuario que debe subirlo y esperar el análisis.
 

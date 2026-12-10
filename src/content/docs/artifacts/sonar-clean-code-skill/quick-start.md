@@ -79,6 +79,10 @@ Reemplaza `https://sonar.example.com` por la URL de tu servidor, la misma de `so
 
 `sonar-check.sh` termina con código `0` solo si el gate está en `OK`, hay cero issues, hay cero hotspots por revisar y la cobertura aplicable cumple `90 %`. Sin acceso configurado termina con código `3` y deja claro que solo ejecutó el chequeo offline.
 
+:::caution[¿Necesitas la VPN?]
+Si aparece «No se pudo alcanzar SonarQube… conecta la VPN», el script terminó con código `4`: tu equipo no llega al servidor. Conecta la VPN o la red corporativa y repite el comando. Mientras tanto, el chequeo offline sigue disponible. Si el código es `5`, el certificado no es de confianza: configura `SONARQUBE_CA_BUNDLE` con el PEM de tu CA; no desactives TLS.
+:::
+
 ## Siguientes pasos
 
 - Sigue el flujo para [migrar Java y Spring WebFlux](./guides/migracion-java/).

@@ -56,3 +56,5 @@ La fuente oficial está en `.claude/skills/pragma-sonar-clean-code` del reposito
 ## ¿Quién mantiene el artefacto?
 
 `jhcaraba_cib` es el owner registrado en la ficha y responde por las actualizaciones del artefacto.
+## ¿Qué significa el código 4 y qué hago?
+SonarQube no respondió (timeout, DNS o conexión rechazada). Este servidor suele requerir VPN o red corporativa: conéctala y repite el comando. Entre tanto usa `verificar_umbrales.py`, que no necesita red. El código `5` indica un fallo del certificado TLS; configura `SONARQUBE_CA_BUNDLE` y nunca desactives la verificación.

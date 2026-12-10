@@ -47,6 +47,8 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
         with open(LOG, "a", encoding="utf-8") as fh:
             fh.write("%s?%s\n" % (url.path, url.query))
+        if url.path.endswith("/api/system/status"):  # publico, como en SonarQube real
+            return self.responder(200, '{"status":"UP"}')
         if self.headers.get("Authorization") != "Bearer " + TOKEN_PRUEBA:
             return self.responder(401, json.dumps({"errors": [{"msg": "Insufficient privileges"}]}))
         ruta = url.path.replace("/sonarqube", "", 1)

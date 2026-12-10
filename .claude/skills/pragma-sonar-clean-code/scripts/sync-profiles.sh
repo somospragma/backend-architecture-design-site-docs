@@ -13,8 +13,8 @@
 # para avisar si el perfil realmente asignado al proyecto difiere del que trae el artefacto.
 # No se asume ningun sucesor de un perfil deprecated: lo decides tu con lo que ves en Sonar.
 #
-# Codigos de salida: 0 todo alineado, 1 hay diferencias o perfil distinto, 2 error (incluye error de red:
-# nunca se informa "diferencias" si no se pudo comparar), 3 sin token.
+# Codigos de salida: 0 todo alineado, 1 hay diferencias o perfil distinto, 2 error (nunca se informa
+# "diferencias" si no se pudo comparar), 3 sin token, 4 SonarQube inalcanzable (conecta la VPN), 5 fallo TLS.
 set -euo pipefail
 
 SQ_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,7 +25,7 @@ ARTEFACTO_RAIZ="$(cd "$SQ_SCRIPT_DIR/.." && pwd)"
 DIFF="$SQ_SCRIPT_DIR/profile-diff.py"
 PJ="$SQ_SCRIPT_DIR/lib/sonar_json.py"
 
-usage() { sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 ONLY_ID=""
 PROJECT_KEY=""
@@ -78,6 +78,7 @@ if ! sq_resolve_token; then
 fi
 sq_need_url
 sq_need_curl
+sq_preflight
 
 HAY_DIFERENCIAS=0
 ENCONTRADO=0

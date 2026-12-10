@@ -74,7 +74,7 @@ scripts/sonar-check.sh my-project --pr 42
 | `--max N` | `30` | Limita el detalle mostrado. |
 | `--raiz DIR` | raíz Git | Define dónde corre el fallback offline. |
 
-Códigos: `0` limpio; `1` con pendientes o con errores offline; `2` para uso, falta de `SONARQUBE_URL`, red, autenticación o respuesta inválida; `3` sin credencial y con fallback offline limpio.
+Códigos: `0` limpio; `1` con pendientes o con errores offline; `2` para uso, falta de `SONARQUBE_URL`, red, autenticación o respuesta inválida; `3` sin credencial y con fallback offline limpio; `4` SonarQube inalcanzable (timeout, DNS o conexión rechazada): conecta la VPN o la red corporativa; `5` fallo TLS del certificado: usa `SONARQUBE_CA_BUNDLE`.
 
 ## quality-gate.sh
 
@@ -86,7 +86,7 @@ scripts/quality-gate.sh my-project --pr 42
 scripts/quality-gate.sh --name "Quality Gates - Nuevos" --solo-condiciones
 ```
 
-Opciones: `PROJECT_KEY`, `--branch RAMA`, `--pr NUMERO`, `--name NOMBRE_GATE`, `--solo-condiciones`, `-h` y `--help`. Códigos: `0` gate en `OK` o solo condiciones; `1` gate fallido; `2` error; `3` sin credencial.
+Opciones: `PROJECT_KEY`, `--branch RAMA`, `--pr NUMERO`, `--name NOMBRE_GATE`, `--solo-condiciones`, `-h` y `--help`. Códigos: `0` gate en `OK` o solo condiciones; `1` gate fallido; `2` error; `3` sin credencial; `4` SonarQube inalcanzable (timeout, DNS o conexión rechazada): conecta la VPN o la red corporativa; `5` fallo TLS del certificado: usa `SONARQUBE_CA_BUNDLE`.
 
 ## sync-profiles.sh
 
@@ -108,7 +108,7 @@ scripts/sync-profiles.sh --apply --fecha AAAA-MM-DD
 | `--offline VIEJO NUEVO` | Compara dos XML sin red. |
 | `--list` | Lista los perfiles descubiertos. |
 
-Códigos: `0` alineado; `1` con diferencias; `2` error, incluido un error de red (en ese caso no compara nada); `3` sin credencial en modo live.
+Códigos: `0` alineado; `1` con diferencias; `2` error, incluido un error de red (en ese caso no compara nada); `3` sin credencial en modo live; `4` SonarQube inalcanzable (timeout, DNS o conexión rechazada): conecta la VPN o la red corporativa; `5` fallo TLS del certificado: usa `SONARQUBE_CA_BUNDLE`.
 
 ## profile-diff.py
 
@@ -141,7 +141,7 @@ scripts/setup-token.sh --status
 | `--status` | Informa la fuente y valida el acceso. |
 | `--no-validate` | Guarda sin consultar el servidor. |
 
-Códigos: `0` correcto; `1` cuando `--status` encuentra un valor rechazado; `2` por uso, validación o almacenamiento fallido; `3` cuando `--status` no encuentra configuración.
+Códigos: `0` correcto; `1` cuando `--status` encuentra un valor rechazado; `2` por uso, validación o almacenamiento fallido; `3` cuando `--status` no encuentra configuración; `4` y `5` en `--status` con el mismo significado que arriba.
 
 ## check-no-secrets.sh
 
@@ -166,3 +166,5 @@ env -u SONARQUBE_TOKEN tests/run-tests.sh
 `tests/mock_sonar.py` levanta un servidor HTTPS local durante la suite. No consulta SonarQube real. `tests/run-tests.sh` devuelve `0` si no hay fallos y un código distinto de cero si algún caso falla.
 
 Ningún script acepta una credencial con `--token`.
+## Comprobación previa de alcance y códigos 4 y 5
+Antes de cada consulta live, `sonar-check.sh`, `quality-gate.sh`, `sync-profiles.sh` y `setup-token.sh --status` llaman a `<SONARQUBE_URL>/api/system/status` con un límite corto (`SONARQUBE_PREFLIGHT_TIMEOUT`, `10` segundos por defecto). Si no responde, el script muestra «No se pudo alcanzar SonarQube en <URL>. Este servidor suele requerir VPN o red corporativa: conecta la VPN y vuelve a intentarlo.» y termina con `4`. Un error de certificado termina con `5` y remite a `SONARQUBE_CA_BUNDLE`; nunca se sugiere desactivar la verificación TLS. Un HTTP `401` o `403` termina con `2` y pide revisar el token. Con HTTP `200` el script continúa.

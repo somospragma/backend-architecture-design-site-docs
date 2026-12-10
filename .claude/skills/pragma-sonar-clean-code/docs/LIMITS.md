@@ -34,7 +34,7 @@ Un resultado "sin errores estáticos" reduce el riesgo antes de subir el código
 
 ## Requiere acceso a Sonar
 
-- Hace falta estar en la red desde la que se alcanza el servidor (VPN si tu equipo la usa).
+- Hace falta estar en la red desde la que se alcanza el servidor, normalmente con la VPN o la red corporativa conectada. Antes de cada consulta los scripts comprueban el alcance con un límite de 10 s (`SONARQUBE_PREFLIGHT_TIMEOUT`); si falla, avisan «conecta la VPN» y salen con 4. Un fallo del certificado TLS sale con 5 (`SONARQUBE_CA_BUNDLE`).
 - Hace falta tu propio token ([TOKEN.md](TOKEN.md)). Sin él, modo degradado: solo verificador estático, y el script sale con 3 para que no se confunda con un resultado limpio.
 - Los tokens expiran. Un 401 casi siempre significa token vencido o mal copiado.
 
