@@ -13,7 +13,7 @@ sidebar:
 project:
   name: order-service
   basePackage: com.example.orders
-  pluginVersion: 1.1.1
+  pluginVersion: 1.1.2
   createdAt: '2026-11-11T10:30:00'
 architecture:
   type: hexagonal-multi

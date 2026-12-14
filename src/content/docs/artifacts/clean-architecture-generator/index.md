@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Clean Architecture Generator es un plugin de Gradle que crea microservicios Spring Boot con arquitectura hexagonal u onion, y después les agrega entidades, casos de uso y adaptadores sin romper las capas. El plugin es `co.com.pragma.archetype-generator` y esta documentación corresponde a la versión `1.1.1`.
+Clean Architecture Generator es un plugin de Gradle que crea microservicios Spring Boot con arquitectura hexagonal u onion, y después les agrega entidades, casos de uso y adaptadores sin romper las capas. El plugin es `co.com.pragma.archetype-generator` y esta documentación corresponde a la versión `1.1.2`.
 
 ## Qué genera
 
