@@ -7,6 +7,16 @@ sidebar:
 
 This changelog is for the plugin. The templates have their own versions, in the [templates repository tag list](https://github.com/somospragma/backend-architecture-design-archetype-generator-templates/tags).
 
+## 1.1.2 — 2026-12-13
+
+### Security
+
+- Templates can no longer create Java classes with `?new` or use `?api`. Before, a template could run commands on the machine generating the project, and templates can come from any repository set in `.cleanarch.yml`. No official template uses those built-ins. Update to this version.
+
+### Changed
+
+- Dependencies updated: jackson-databind `2.23.0`, logback-classic `1.6.6` and OkHttp `4.12.1`.
+
 ## 1.1.1 — 2026-11-11
 
 ### Fixed
@@ -16,7 +26,7 @@ This changelog is for the plugin. The templates have their own versions, in the 
 
 ## 1.1.0 — 2026-11-11
 
-Don't use it: it can't generate with the GitHub templates. Update to `1.1.1`.
+Don't use it: it can't generate with the GitHub templates. Update to `1.1.2`.
 
 ### Changed
 
@@ -31,4 +41,4 @@ Don't use it: it can't generate with the GitHub templates. Update to `1.1.1`.
 
 ### Upgrading from 1.0.x
 
-**Breaking:** plugin `1.0.x` read the templates `main` branch, which is no longer compatible with it. Change the plugin version to `1.1.1` in `build.gradle.kts`.
+**Breaking:** plugin `1.0.x` read the templates `main` branch, which is no longer compatible with it. Change the plugin version to `1.1.2` in `build.gradle.kts`.
