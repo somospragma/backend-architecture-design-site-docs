@@ -7,6 +7,18 @@ sidebar:
 
 pragma-log sigue [versionado semántico](https://semver.org/lang/es/). El detalle completo está en el [CHANGELOG del repositorio](https://github.com/somospragma/pragma-log-lib/blob/main/CHANGELOG.md).
 
+## 1.0.2 — 2026-12-13
+
+Actualiza dependencias y corrige una condición de carrera en las recargas de configuración. No cambia la configuración.
+
+### Cambiado
+
+- **Dependencias:** Quarkus 3.33.5, Logback 1.6.8 (la que trae Spring Boot 4.2) y Jackson 3.1.10. Jackson se queda en la línea 3.1 porque la 3.2 en adelante necesita `jackson-annotations` 2.22, más nueva que la de Quarkus 3.33, la versión mínima soportada.
+
+### Corregido
+
+- **Spring Boot:** dos recargas de configuración en caliente al mismo tiempo podían dejar un encoder sin detener. Ahora el cambio de encoder es atómico.
+
 ## 1.0.1 — 2026-11-11
 
 Corrige los problemas que salieron al probar la 1.0.0 desde Maven Central en proyectos reales. No cambia la configuración.
