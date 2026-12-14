@@ -38,22 +38,18 @@ In reactive, the adapter adds a rule to `build.gradle.kts` that forces a newer S
 
 ## Configuration
 
-In reactive, in a project named `order-service`:
+Since templates `v1.0.6`, the URL, user and password come from environment variables: the file holds no credentials. In reactive, in a project called `order-service`:
 
 ```yaml
 spring:
   r2dbc:
-    url: r2dbc:postgresql://localhost:5432/order-service
-    username: postgres
-    password: postgres
+    url: ${DB_URL:r2dbc:postgresql://localhost:5432/order-service}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
   data:
     r2dbc:
       repositories:
         enabled: true
-logging:
-  level:
-    io.r2dbc.postgresql.QUERY: DEBUG
-    io.r2dbc.postgresql.PARAM: DEBUG
 ```
 
 In imperative:
@@ -61,9 +57,9 @@ In imperative:
 ```yaml
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/order-service
-    username: postgres
-    password: postgres
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/order-service}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
@@ -74,24 +70,28 @@ spring:
       pool-name: order-serviceHikariPool
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
-        use_sql_comments: true
-logging:
-  level:
-    org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+      ddl-auto: ${DB_DDL_AUTO:validate}
+    show-sql: false
 ```
 
-## Before production
+| Variable | Required | What for |
+|---|---|---|
+| `DB_USERNAME` | Yes | Database user. |
+| `DB_PASSWORD` | Yes | Password. The application does not start without it. |
+| `DB_URL` | No | Connection URL. Defaults to the local database named after the project. |
+| `DB_DDL_AUTO` | No | Imperative only. Defaults to `validate`: Hibernate checks that the schema matches and never changes it. |
 
-- Move the `postgres` user and password out of the file: pass them through environment variables.
-- In imperative, change `ddl-auto` to `validate` or `none` and use migrations (Flyway or Liquibase). `<Name>JpaConfig` also sets `hibernate.hbm2ddl.auto` to `update` in code: change it there too.
-- Lower the log levels: `QUERY`, `PARAM` and `BasicBinder` write the queries and their parameters.
+## Locally
+
+With an empty database, let Hibernate create the tables on your machine only:
+
+```bash
+DB_USERNAME=postgres DB_PASSWORD=postgres DB_DDL_AUTO=update ./gradlew bootRun
+```
+
+Everywhere else keep `validate` and create the schema with migrations (Flyway or Liquibase).
+
+`<Name>JpaConfig` takes the URL, user and password from `spring.datasource.*`, and `ddl-auto` and `show-sql` from `spring.jpa.*`. No setting writes the queries or their parameter values to the logs.
 
 ## Next
 
