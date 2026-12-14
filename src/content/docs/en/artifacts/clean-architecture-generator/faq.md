@@ -33,7 +33,7 @@ To generate, yes, unless you pin `templates.version` to a tag you already downlo
 
 Yes. Fork the templates repository on GitHub and point `templates.repository` to it, or use `mode: developer` with a local copy. To get your change to everyone, open a pull request to the [templates repository](https://github.com/somospragma/backend-architecture-design-archetype-generator-templates): it has the guide for adding architectures and adapters.
 
-## What known issues does version 1.1.1 have?
+## What known issues does version 1.1.2 have?
 
 - `generateUseCase` always generates the same skeleton (`execute`, `findById`, `findAll`, `update`, `delete` on `Object`), regardless of `--methods`.
 - The `rest` adapter always publishes a CRUD at `/api/v1/<name>s`, regardless of `--endpoints`.
@@ -43,4 +43,4 @@ Yes. Fork the templates repository on GitHub and point `templates.repository` to
 
 ## What happened to version 1.1.0?
 
-`1.1.0` can't generate with the GitHub templates: it looks for the files outside the `templates/` folder and can't list an adapter's files. Use `1.1.1`.
+`1.1.0` can't generate with the GitHub templates: it looks for the files outside the `templates/` folder and can't list an adapter's files. Use `1.1.2`.
