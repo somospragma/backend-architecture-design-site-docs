@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { home } from '../src/components/home/copy';
-import { DISCIPLINES, KINDS } from '../src/content/taxonomy.mjs';
+import { DISCIPLINES, KINDS, TECHNOLOGIES } from '../src/content/taxonomy.mjs';
 import { disciplineLabels, kindLabels, ui } from '../src/i18n/catalog';
 
 describe('textos con número', () => {
@@ -28,6 +28,10 @@ describe('etiquetas de la taxonomía', () => {
 			expect(disciplineLabels.es[discipline]).toBe(label.es);
 			expect(disciplineLabels.en[discipline]).toBe(label.en);
 		}
+	});
+
+	it('expone la etiqueta de SonarQube', () => {
+		expect(TECHNOLOGIES.sonarqube).toBe('SonarQube');
 	});
 
 	it('el home tiene un ejemplo para cada tipo', () => {

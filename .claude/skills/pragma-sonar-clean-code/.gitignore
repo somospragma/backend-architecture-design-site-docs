@@ -1,0 +1,44 @@
+# Secretos: nada de esto debe versionarse jamas
+.env
+.env.*
+*.token
+token
+*.pem
+*.key
+*.jks
+*.p12
+.sonar-token
+sonarqube-token*
+
+# Respaldos que generan los scripts
+*.bak
+*.bak-*
+
+# Python y caches de herramientas
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Dependencias, compilacion, cobertura y salidas
+node_modules/
+build/
+dist/
+coverage/
+out/
+output/
+outputs/
+_workflow/
+.validation*
+
+# Ejemplos negativos generados solo durante las pruebas
+examples/*/malo/
+
+# Sistema y editores
+.DS_Store
+.idea/
+.vscode/
+*.log
