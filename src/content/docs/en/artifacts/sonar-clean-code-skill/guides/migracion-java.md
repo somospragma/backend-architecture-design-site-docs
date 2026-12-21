@@ -78,4 +78,4 @@ Replace the URL with your server's and `my-project` with your project key. The c
 
 Fix the cause instead of lowering thresholds or hiding the issue. A person must review each security hotspot. The skill never marks one safe automatically.
 
-If offline and live results differ, SonarQube is authoritative. Read the [profile limits](../reference/perfiles/) and verify the project key, branch, and assigned profile.
+If offline and live results differ, SonarQube is authoritative. Read the [profile limits](../../reference/perfiles/) and verify the project key, branch, and assigned profile.

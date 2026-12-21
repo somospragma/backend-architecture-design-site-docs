@@ -46,7 +46,7 @@ Each command must exit with `0` and explain that SonarQube remains the source of
 
 ## 3. Prepare live access
 
-Follow the [secure credential guide](./guides/token-seguro/), then run:
+Follow the [secure credential guide](../guides/token-seguro/), then run:
 
 ```bash
 export SONARQUBE_URL="https://sonar.example.com"
@@ -77,6 +77,6 @@ If you see "No se pudo alcanzar SonarQube… conecta la VPN" (the script message
 
 ## Next steps
 
-- Follow the [Java migration guide](./guides/migracion-java/).
-- Follow the [Angular and TypeScript guide](./guides/angular-typescript/).
-- Read the complete [CLI reference](./reference/cli/).
+- Follow the [Java migration guide](../guides/migracion-java/).
+- Follow the [Angular and TypeScript guide](../guides/angular-typescript/).
+- Read the complete [CLI reference](../reference/cli/).

@@ -7,7 +7,7 @@ sidebar:
 
 ## Does the offline check prove full profile compliance?
 
-No. It checks approximately 42 of 607 Java rules and 15 of 184 TypeScript rules. SonarQube is authoritative. Read the [profile reference](./reference/perfiles/).
+No. It checks approximately 42 of 607 Java rules and 15 of 184 TypeScript rules. SonarQube is authoritative. Read the [profile reference](../reference/perfiles/).
 
 ## Which coverage must reach 90%?
 
@@ -23,7 +23,7 @@ It runs the offline check and exits with `3` when that check is clean, so the re
 
 ## Can I pass a value through --token?
 
-No. Every script rejects it. Follow the [secure credential guide](./guides/token-seguro/).
+No. Every script rejects it. Follow the [secure credential guide](../guides/token-seguro/).
 
 ## Does a live query analyze local changes?
 
@@ -35,11 +35,11 @@ Check the assigned profile with `scripts/sync-profiles.sh --project-key my-proje
 
 ## Can I add another language?
 
-Yes. Copy `profiles/_template/`, add `profile.json`, XML, and `reference.md`, and regenerate the index. Basic extension requires no script edits. Read [How to add a profile](./guides/agregar-perfil/).
+Yes. Copy `profiles/_template/`, add `profile.json`, XML, and `reference.md`, and regenerate the index. Basic extension requires no script edits. Read [How to add a profile](../guides/agregar-perfil/).
 
 ## Does the Quality Gate already require zero issues and 90%?
 
-Not necessarily. The skill adds the stricter target of zero issues, zero hotspots to review, and `90-100%` overall coverage. Read the [Quality Gate reference](./reference/quality-gate/).
+Not necessarily. The skill adds the stricter target of zero issues, zero hotspots to review, and `90-100%` overall coverage. Read the [Quality Gate reference](../reference/quality-gate/).
 
 ## Which URL do I use in SONARQUBE_URL?
 

@@ -88,4 +88,4 @@ Un hotspot requiere revisión humana. La skill no lo marca como seguro por su cu
 
 ## Si los resultados no coinciden
 
-El verificador offline usa expresiones regulares y conteos aproximados. SonarQube es la autoridad. Consulta los [límites conocidos](../reference/perfiles/) y verifica que la rama, la clave del proyecto y el perfil asignado sean los correctos.
+El verificador offline usa expresiones regulares y conteos aproximados. SonarQube es la autoridad. Consulta los [límites conocidos](../../reference/perfiles/) y verifica que la rama, la clave del proyecto y el perfil asignado sean los correctos.

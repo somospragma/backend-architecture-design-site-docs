@@ -54,7 +54,7 @@ Para revisar tu proyecto, cambia `--raiz` por su ruta. Agrega `--cobertura` desp
 
 ## 3. Prepara la consulta live
 
-Crea y guarda tu acceso siguiendo la [guía de manejo seguro](./guides/token-seguro/):
+Crea y guarda tu acceso siguiendo la [guía de manejo seguro](../guides/token-seguro/):
 
 ```bash
 export SONARQUBE_URL="https://sonar.example.com"
@@ -85,6 +85,6 @@ Si aparece «No se pudo alcanzar SonarQube… conecta la VPN», el script termin
 
 ## Siguientes pasos
 
-- Sigue el flujo para [migrar Java y Spring WebFlux](./guides/migracion-java/).
-- Sigue el flujo para [Angular y TypeScript](./guides/angular-typescript/).
-- Revisa todos los comandos en la [referencia de la CLI](./reference/cli/).
+- Sigue el flujo para [migrar Java y Spring WebFlux](../guides/migracion-java/).
+- Sigue el flujo para [Angular y TypeScript](../guides/angular-typescript/).
+- Revisa todos los comandos en la [referencia de la CLI](../reference/cli/).

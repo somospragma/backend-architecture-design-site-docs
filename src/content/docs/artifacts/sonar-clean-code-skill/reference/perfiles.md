@@ -43,4 +43,4 @@ El resultado debe fallar si la cobertura general queda bajo `90 %`, incluso si `
 
 ## Mantenimiento
 
-Sigue [Cómo actualizar los perfiles](../guides/actualizar-perfiles/) cada mes y ante cambios del servidor, del perfil o del gate. No asumas el reemplazo de `PracticesIngSw`; confírmalo primero.
+Sigue [Cómo actualizar los perfiles](../../guides/actualizar-perfiles/) cada mes y ante cambios del servidor, del perfil o del gate. No asumas el reemplazo de `PracticesIngSw`; confírmalo primero.

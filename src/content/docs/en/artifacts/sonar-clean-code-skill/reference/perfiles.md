@@ -35,4 +35,4 @@ The target is `90%` to `100%` for the overall metric. JaCoCo and lcov checks com
 
 The check must fail below `90%` overall even when `line_coverage` reaches or exceeds `90%`.
 
-Follow [How to update profiles](../guides/actualizar-perfiles/) monthly and after server, profile, or gate changes. Never guess the `PracticesIngSw` replacement.
+Follow [How to update profiles](../../guides/actualizar-perfiles/) monthly and after server, profile, or gate changes. Never guess the `PracticesIngSw` replacement.

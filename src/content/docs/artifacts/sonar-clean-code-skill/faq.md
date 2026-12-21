@@ -7,7 +7,7 @@ sidebar:
 
 ## ¿El chequeo offline demuestra que cumplo todo el perfil?
 
-No. Revisa aproximadamente 42 de 607 reglas Java y 15 de 184 reglas TypeScript. SonarQube es la autoridad para el perfil completo. Consulta la [referencia de perfiles](./reference/perfiles/).
+No. Revisa aproximadamente 42 de 607 reglas Java y 15 de 184 reglas TypeScript. SonarQube es la autoridad para el perfil completo. Consulta la [referencia de perfiles](../reference/perfiles/).
 
 ## ¿Qué cobertura debe llegar a 90 %?
 
@@ -23,7 +23,7 @@ El script ejecuta el chequeo offline. Si ese chequeo queda limpio, termina con c
 
 ## ¿Puedo pasar el valor con --token?
 
-No. Todos los scripts rechazan esa opción. Sigue la [guía de manejo seguro](./guides/token-seguro/).
+No. Todos los scripts rechazan esa opción. Sigue la [guía de manejo seguro](../guides/token-seguro/).
 
 ## ¿La consulta live analiza mis cambios locales?
 
@@ -35,11 +35,11 @@ Comprueba el perfil asignado con `scripts/sync-profiles.sh --project-key my-proj
 
 ## ¿Puedo agregar Python, Kotlin u otro lenguaje?
 
-Sí. Copia `profiles/_template/`, agrega `profile.json`, XML y `reference.md`, y regenera el índice. La incorporación básica no exige editar scripts. Sigue [Cómo agregar un perfil](./guides/agregar-perfil/).
+Sí. Copia `profiles/_template/`, agrega `profile.json`, XML y `reference.md`, y regenera el índice. La incorporación básica no exige editar scripts. Sigue [Cómo agregar un perfil](../guides/agregar-perfil/).
 
 ## ¿El Quality Gate ya exige cero issues y 90 %?
 
-No necesariamente. Las condiciones conocidas del gate son menos estrictas. La skill aplica una meta adicional de cero issues, cero hotspots por revisar y cobertura general entre `90 %` y `100 %`. Revisa la [referencia del Quality Gate](./reference/quality-gate/).
+No necesariamente. Las condiciones conocidas del gate son menos estrictas. La skill aplica una meta adicional de cero issues, cero hotspots por revisar y cobertura general entre `90 %` y `100 %`. Revisa la [referencia del Quality Gate](../reference/quality-gate/).
 
 ## ¿Qué URL uso en SONARQUBE_URL?
 
