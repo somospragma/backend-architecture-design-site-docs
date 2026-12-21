@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "REEMPLAZA-lenguaje-nombre-del-perfil",
+  "displayName": "REEMPLAZA: Lenguaje / framework - Nombre del perfil en Sonar",
+  "sonarLanguage": "REEMPLAZA: clave del lenguaje en Sonar (java, ts, js, py, kotlin, cs, web, css...)",
+  "sonarProfile": "REEMPLAZA: nombre exacto del perfil en Sonar",
+  "xml": "REEMPLAZA.xml",
+  "snapshotDate": "AAAA-MM-DD",
+  "rulesCount": 0,
+  "sha256": "",
+  "source": {
+    "type": "sonar-api",
+    "endpoint": "api/qualityprofiles/backup?language=<clave>&qualityProfile=<nombre>",
+    "note": "REEMPLAZA: de donde salio el XML y quien lo exporto"
+  },
+  "deprecated": false,
+  "deprecationNote": null,
+  "successor": null,
+  "reference": "reference.md",
+  "sourceExtensions": [".REEMPLAZA"],
+  "excludeDirs": [".git", "node_modules", "build", "dist", "target", "out"],
+  "testPathMarkers": [],
+  "testFileSuffixes": [],
+  "analyzer": "none",
+  "forbidden": [],
+  "coverage": {
+    "min": 90,
+    "max": 100,
+    "format": "lcov",
+    "report": "REEMPLAZA: ruta del informe de cobertura relativa a la raiz del proyecto",
+    "command": "REEMPLAZA: comando que genera el informe"
+  },
+  "target": { "codeSmells": 0, "bugs": 0, "vulnerabilities": 0, "hotspotsToReview": 0 },
+  "thresholdParams": []
+}
