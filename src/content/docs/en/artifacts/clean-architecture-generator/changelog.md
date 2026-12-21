@@ -7,6 +7,29 @@ sidebar:
 
 This changelog is for the plugin. The templates have their own versions, in the [templates repository tag list](https://github.com/somospragma/backend-architecture-design-archetype-generator-templates/tags).
 
+## 1.2.0 — 2026-12-15
+
+### Added
+
+- **DDD in the domain.** `generateEntity` generates an aggregate: the root with behavior and no setters, its creation event and, the first time, the shared kernel (`AggregateRoot`, `DomainEvent`, `DomainException`). It lives in `domain.model.<context>.<aggregate>` and is declared in the `domain` section of `.cleanarch.yml`.
+- `generateEntity --context` picks the bounded context. By default it comes from the project name (`payments-service` → `payments`).
+- `generateValueObject` and `generateDomainEvent` generate value objects and domain events for an aggregate or a context.
+- Generated projects include `DddRulesTest`, with the DDD rules in ArchUnit.
+- Output adapters import the aggregate from its package.
+
+### Changed
+
+- `generateEntity --hasId=false` is ignored: an aggregate always has an id.
+
+### Fixed
+
+- `generateEntity` used the reactive template in imperative projects too.
+
+### When updating
+
+- It needs templates `v1.0.7` or later, which is what the plugin downloads by default. If you pinned `templates.version` in `.cleanarch.yml`, raise it to `v1.0.7`.
+- Entities that already exist in `domain.model` don't change and aren't checked by the DDD rules; new ones come out as aggregates.
+
 ## 1.1.2 — 2026-12-13
 
 ### Security
@@ -26,7 +49,7 @@ This changelog is for the plugin. The templates have their own versions, in the 
 
 ## 1.1.0 — 2026-11-11
 
-Don't use it: it can't generate with the GitHub templates. Update to `1.1.2`.
+Don't use it: it can't generate with the GitHub templates. Update to `1.2.0`.
 
 ### Changed
 

@@ -5,14 +5,16 @@ sidebar:
   order: 1
 ---
 
-Clean Architecture Generator is a Gradle plugin that creates Spring Boot microservices with hexagonal or onion architecture, and then adds entities, use cases and adapters to them without breaking the layers. The plugin is `co.com.pragma.archetype-generator` and these docs cover version `1.1.2`.
+Clean Architecture Generator is a Gradle plugin that creates Spring Boot microservices with hexagonal or onion architecture, and then adds DDD aggregates, use cases and adapters to them without breaking the layers. The plugin is `co.com.pragma.archetype-generator` and these docs cover version `1.2.0`.
 
 ## What it generates
 
 | Piece | Command | Result |
 |---|---|---|
-| Project | `initCleanArch` | The layers or modules of the chosen architecture, `Application`, `application.yml`, Dockerfile, Gradle wrapper, quality (JaCoCo, PIT, SonarQube, OWASP) and 8 ArchUnit test classes. |
-| Entity | `generateEntity` | A domain class with Lombok, in the architecture's `model` package. |
+| Project | `initCleanArch` | The layers or modules of the chosen architecture, `Application`, `application.yml`, Dockerfile, Gradle wrapper, quality (JaCoCo, PIT, SonarQube, OWASP) and 9 ArchUnit test classes, one of them with the DDD rules. |
+| Aggregate | `generateEntity` | The aggregate root, without setters, and its creation event, in `domain.model.<context>.<aggregate>`. The first time, also the shared kernel in `domain.model.shared`. |
+| Value object | `generateValueObject` | An immutable record that validates its values, in an aggregate's or a context's package. |
+| Domain event | `generateDomainEvent` | A record that implements `DomainEvent`, in an aggregate's or a context's package. |
 | Use case | `generateUseCase` | The implementation and, in hexagonal, its input port. |
 | Output adapter | `generateOutputAdapter` | Redis, MongoDB, PostgreSQL, HTTP client, DynamoDB or SQS producer, with its gateway, mapper, configuration and properties. |
 | Input adapter | `generateInputAdapter` | REST, GraphQL, gRPC, SQS consumer or scheduled task. |

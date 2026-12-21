@@ -21,7 +21,7 @@ La arquitectura se elige una sola vez, con `--architecture` en `initCleanArch`, 
 - **Los adaptadores** van en `infrastructure/entry-points/` (entrada) e `infrastructure/driven-adapters/` (salida). En los paquetes Java los guiones desaparecen: `infrastructure.entrypoints` e `infrastructure.drivenadapters`.
 - **La configuración** va en `infrastructure/config/`: `UseCasesConfig` registra los casos de uso como beans y `ErrorType` define los errores del dominio.
 - **Las pruebas de arquitectura** van en `src/test/java/<paquete>/architecture/`. Lee [qué reglas verifican](../../reference/generated-project/#pruebas-de-arquitectura).
-- **El dominio no conoce Spring.** Las entidades usan Lombok y los casos de uso reciben sus dependencias por constructor; los registra `UseCasesConfig`.
+- **El dominio no conoce Spring.** Los agregados son Java plano, sin setters, y los casos de uso reciben sus dependencias por constructor; los registra `UseCasesConfig`.
 
 En los ejemplos, el paquete base es `com.example.demo`, la entidad `Product`, el caso de uso `CreateProduct` y los adaptadores se llaman `Product`.
 

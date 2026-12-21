@@ -21,7 +21,7 @@ You choose the architecture only once, with `--architecture` in `initCleanArch`,
 - **Adapters** go in `infrastructure/entry-points/` (input) and `infrastructure/driven-adapters/` (output). In Java packages the hyphens disappear: `infrastructure.entrypoints` and `infrastructure.drivenadapters`.
 - **Configuration** goes in `infrastructure/config/`: `UseCasesConfig` registers the use cases as beans and `ErrorType` defines the domain errors.
 - **Architecture tests** go in `src/test/java/<package>/architecture/`. Read [which rules they check](../../reference/generated-project/#architecture-tests).
-- **The domain doesn't know Spring.** Entities use Lombok and use cases receive their dependencies through the constructor; `UseCasesConfig` registers them.
+- **The domain doesn't know Spring.** Aggregates are plain Java, without setters, and use cases receive their dependencies through the constructor; `UseCasesConfig` registers them.
 
 In the examples, the base package is `com.example.demo`, the entity is `Product`, the use case is `CreateProduct` and the adapters are named `Product`.
 

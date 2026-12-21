@@ -68,6 +68,7 @@ They are in `src/test/java/<package>/architecture/` (in `hexagonal-multi`, in th
 | `ImmutabilityTest` | The fields of use cases and adapters are `final`. |
 | `CodingRulesTest` | No `System.out`, no generic exceptions, no `java.util.logging` and no cycles between packages. |
 | `FrameworkRulesTest` | No field injection; controllers in `entrypoints` and repositories in `drivenadapters`. |
+| `DddRulesTest` | Available since `1.2.0`. Bounded contexts don't depend on each other (except on `shared`), aggregates don't depend on each other, aggregates have no public setters and value objects and events only have `final` fields. It only checks the subpackages of `domain.model`, so entities from older projects don't count. |
 | `ParadigmRulesTest` | In reactive, no blocking calls (`block()`) or blocking stack. In imperative, no reactive stack. |
 
 If a new templates version brings new rules, `./gradlew validateStructure` copies them into the project and runs them.

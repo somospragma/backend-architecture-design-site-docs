@@ -22,16 +22,34 @@ Con esta guía agregas a un proyecto existente una entidad, sus casos de uso y l
 ## 1. Genera la entidad
 
 ```bash
-./gradlew generateEntity --name=Customer --fields="name:String,email:String,birthDate:LocalDate?" --idType=UUID
+./gradlew generateEntity --name=Customer --fields="name:String,email:String,birthDate:LocalDate" --idType=UUID --context=customers
 ```
 
-- `--fields` es una lista `campo:Tipo` separada por comas. Un `?` al final del tipo marca el campo como opcional.
-- El plugin agrega un campo `id` del tipo de `--idType` (`String`, `Long` o `UUID`; por defecto `String`). Si declaras un campo `id`, lo ignora.
-- El nombre de la entidad va en PascalCase y los campos en camelCase.
-- Los tipos de `java.time` y `UUID` se importan solos.
-- Pon el valor entre comillas: algunas terminales interpretan `?` como comodín.
+`generateEntity` genera un agregado DDD:
 
-Queda `Customer.java` en el paquete `model` de la arquitectura, con `@Data`, `@Builder` y los constructores de Lombok.
+- `--fields` es una lista `campo:Tipo` separada por comas. El nombre va en PascalCase y los campos en camelCase.
+- El plugin agrega un campo `id` del tipo de `--idType` (`String`, `Long` o `UUID`; por defecto `String`). Si declaras un campo `id`, lo ignora.
+- `--context` es el contexto delimitado. Si no lo pones, usa el único contexto declarado o el nombre del proyecto sin sufijo (`customer-service` → `customer`).
+- Los tipos de `java.time` y `UUID` se importan solos.
+
+Quedan, en el paquete `model` de la arquitectura:
+
+- `customers/customer/Customer.java`: la raíz del agregado. Tiene getters y no setters; los cambios de estado van en métodos de comportamiento que escribes tú. `Customer.create(...)` crea uno nuevo y registra el evento `CustomerCreated`; el constructor público reconstruye uno que viene de la base de datos.
+- `customers/customer/CustomerCreated.java`: el evento de creación.
+- `shared/`: `AggregateRoot`, `DomainEvent` y `DomainException`, solo la primera vez.
+
+El agregado queda en la sección `domain` de `.cleanarch.yml`, y los adaptadores de salida que generes con `--entity=Customer` lo importan desde su paquete.
+
+### Value objects y eventos
+
+Agrega al agregado los value objects y eventos que necesite:
+
+```bash
+./gradlew generateValueObject --name=Email --fields=value:String --aggregate=Customer
+./gradlew generateDomainEvent --name=CustomerEmailChanged --fields=customerId:String,email:String --aggregate=Customer
+```
+
+Con `--context` en vez de `--aggregate`, quedan en el paquete del contexto para que los usen todos sus agregados. `DddRulesTest` verifica que los contextos y los agregados no dependan entre sí, que los agregados no tengan setters públicos y que los value objects y eventos sean inmutables.
 
 ## 2. Genera los casos de uso
 

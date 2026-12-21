@@ -31,7 +31,7 @@ Crea `build.gradle.kts`:
 
 ```kotlin
 plugins {
-    id("co.com.pragma.archetype-generator") version "1.1.2"
+    id("co.com.pragma.archetype-generator") version "1.2.0"
 }
 ```
 
@@ -45,10 +45,10 @@ El plugin descarga el último tag de plantillas, reemplaza los dos archivos ante
 
 ## 3. Agrega el dominio
 
-Una entidad con dos campos:
+Un agregado con dos campos, en el contexto `catalog`:
 
 ```bash
-./gradlew generateEntity --name=Product --fields=name:String,price:Double
+./gradlew generateEntity --name=Product --fields=name:String,price:Double --context=catalog
 ```
 
 Un caso de uso para crear productos:
@@ -57,7 +57,7 @@ Un caso de uso para crear productos:
 ./gradlew generateUseCase --name=CreateProduct --methods=execute:Product:product:Product
 ```
 
-Quedan `domain/model/Product.java`, `domain/ports/ICreateProductUseCase.java` y `domain/usecases/CreateProductUseCase.java`. El caso de uso trae los métodos `execute`, `findById`, `findAll`, `update` y `delete` con `TODO`: ahí va tu lógica de negocio.
+Quedan `domain/model/catalog/product/Product.java` (la raíz del agregado), `domain/model/catalog/product/ProductCreated.java` (su evento de creación), las clases base en `domain/model/shared/`, `domain/ports/ICreateProductUseCase.java` y `domain/usecases/CreateProductUseCase.java`. El caso de uso trae los métodos `execute`, `findById`, `findAll`, `update` y `delete` con `TODO`: ahí va tu lógica de negocio.
 
 ## 4. Agrega los adaptadores
 
