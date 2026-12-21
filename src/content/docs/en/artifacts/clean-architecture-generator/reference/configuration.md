@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-`.cleanarch.yml` lives at the project root. `initCleanArch` writes the `project` and `architecture` sections; you write the `templates` section, if you need it. Keep the file under version control with the project: the generation commands read it.
+`.cleanarch.yml` lives at the project root. `initCleanArch` writes the `project` and `architecture` sections, and `generateEntity` the `domain` section; you write the `templates` section, if you need it. Keep the file under version control with the project: the generation commands read it.
 
 ## Full example
 
@@ -13,13 +13,22 @@ sidebar:
 project:
   name: order-service
   basePackage: com.example.orders
-  pluginVersion: 1.1.2
+  pluginVersion: 1.2.0
   createdAt: '2026-11-11T10:30:00'
 architecture:
   type: hexagonal-multi
   paradigm: reactive
   framework: spring
   adaptersAsModules: false
+domain:
+  contexts:
+    - name: sales
+      aggregates:
+        - name: Order
+          idType: UUID
+          fields:
+            - customerId:String
+            - total:BigDecimal
 templates:
   version: v1.0.1
 ```
@@ -45,6 +54,19 @@ templates:
 | `adaptersAsModules` | boolean | `true` in `hexagonal-multi-granular`. The architecture decides it; don't change it. |
 
 Don't change `type` or `paradigm` in an existing project: the already generated code doesn't move, and new commands would generate into a different structure.
+
+## domain
+
+Available since `1.2.0`. The service's bounded contexts and their aggregates. `generateEntity` writes it; output adapters and the `generateValueObject` and `generateDomainEvent` tasks read it to know which package each aggregate is in: `<basePackage>.domain.model.<context>.<aggregate in lowercase>`.
+
+| Key | Type | What it is |
+|---|---|---|
+| `contexts[].name` | text | Context name, one lowercase word. |
+| `contexts[].aggregates[].name` | text | Name of the aggregate root, in PascalCase. |
+| `contexts[].aggregates[].idType` | text | `String`, `UUID` or `Long`. |
+| `contexts[].aggregates[].fields` | list | The root's fields, as `name:Type`. |
+
+Projects created before `1.2.0` don't have this section and their entities stay in `domain.model`.
 
 ## templates
 

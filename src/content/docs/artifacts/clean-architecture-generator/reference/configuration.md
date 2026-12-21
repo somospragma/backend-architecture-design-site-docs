@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-`.cleanarch.yml` vive en la raíz del proyecto. `initCleanArch` escribe las secciones `project` y `architecture`; la sección `templates` la escribes tú, si la necesitas. Versiona el archivo con el proyecto: los comandos de generación lo leen.
+`.cleanarch.yml` vive en la raíz del proyecto. `initCleanArch` escribe las secciones `project` y `architecture`, y `generateEntity` la sección `domain`; la sección `templates` la escribes tú, si la necesitas. Versiona el archivo con el proyecto: los comandos de generación lo leen.
 
 ## Ejemplo completo
 
@@ -13,13 +13,22 @@ sidebar:
 project:
   name: order-service
   basePackage: com.example.orders
-  pluginVersion: 1.1.2
+  pluginVersion: 1.2.0
   createdAt: '2026-11-11T10:30:00'
 architecture:
   type: hexagonal-multi
   paradigm: reactive
   framework: spring
   adaptersAsModules: false
+domain:
+  contexts:
+    - name: sales
+      aggregates:
+        - name: Order
+          idType: UUID
+          fields:
+            - customerId:String
+            - total:BigDecimal
 templates:
   version: v1.0.1
 ```
@@ -45,6 +54,19 @@ templates:
 | `adaptersAsModules` | booleano | `true` en `hexagonal-multi-granular`. Lo decide la arquitectura; no lo cambies. |
 
 No cambies `type` ni `paradigm` en un proyecto existente: el código ya generado no se mueve y los comandos nuevos generarían en otra estructura.
+
+## domain
+
+Disponible desde `1.2.0`. Los contextos delimitados del servicio y sus agregados. La escribe `generateEntity`; los adaptadores de salida y las tareas `generateValueObject` y `generateDomainEvent` la leen para saber en qué paquete está cada agregado: `<basePackage>.domain.model.<contexto>.<agregado en minúsculas>`.
+
+| Clave | Tipo | Qué es |
+|---|---|---|
+| `contexts[].name` | texto | Nombre del contexto, una palabra en minúsculas. |
+| `contexts[].aggregates[].name` | texto | Nombre de la raíz del agregado, en PascalCase. |
+| `contexts[].aggregates[].idType` | texto | `String`, `UUID` o `Long`. |
+| `contexts[].aggregates[].fields` | lista | Los campos de la raíz, como `nombre:Tipo`. |
+
+Los proyectos creados antes de `1.2.0` no tienen esta sección y sus entidades siguen en `domain.model`.
 
 ## templates
 

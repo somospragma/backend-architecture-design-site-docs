@@ -28,18 +28,54 @@ gradle initCleanArch --package=com.example.orders --architecture=hexagonal-multi
 
 ## generateEntity
 
-Creates a domain entity.
+Creates the root of a DDD aggregate and its creation event, and declares the aggregate in the `domain` section of `.cleanarch.yml`.
 
 | Option | Required | Default | Values |
 |---|---|---|---|
 | `--name` | Yes | | PascalCase: `[A-Z][a-zA-Z0-9]*` |
-| `--fields` | Yes | | `field:Type,field:Type`. A `?` at the end of the type makes it optional. Fields in camelCase. |
-| `--idType` | No | `String` | `String`, `Long`, `UUID` |
-| `--hasId` | No | on | `--no-hasId` creates the entity without an `id` field. |
-| `--packageName` | No | the architecture's `model` package | Full package. |
+| `--fields` | Yes | | `field:Type,field:Type`, in camelCase. The plugin adds the `id`. |
+| `--context` | No | the aggregate's context if it already exists, the only declared context, or the project name without its suffix (`payments-service` → `payments`) | One lowercase word: `[a-z][a-z0-9]*`, other than `shared`. |
+| `--idType` | No | `String` | `String` (a UUID as text), `UUID` or `Long`. With `String` and `UUID`, `create` generates the id; with `Long`, it receives it. |
+| `--packageName` | No | the architecture's `model` package | Base package of the model; the context and the aggregate go under it. |
+| `--hasId` | No | | Ignored since `1.2.0`: an aggregate always has an id. |
+
+It generates, in the `model` package:
+
+- `<context>/<aggregate>/<Name>.java`: the root. It has getters and behavior methods, no setters. `create(...)` registers the `<Name>Created` event, and the public constructor rebuilds one that already exists.
+- `<context>/<aggregate>/<Name>Created.java`: the creation event, a record.
+- `shared/AggregateRoot.java`, `shared/DomainEvent.java` and `shared/DomainException.java`, if missing.
+
+An aggregate can only be in one context: if it already exists in another, the task fails.
 
 ```bash
-./gradlew generateEntity --name=Order --fields="customerId:String,total:BigDecimal,notes:String?" --idType=UUID
+./gradlew generateEntity --name=Order --fields="customerId:String,total:BigDecimal" --idType=UUID --context=sales
+```
+
+## generateValueObject
+
+Available since `1.2.0`. Creates a value object: an immutable record that validates its values in the constructor.
+
+| Option | Required | Values |
+|---|---|---|
+| `--name` | Yes | PascalCase. |
+| `--fields` | Yes | `field:Type,field:Type`. |
+| `--aggregate` | No | Puts it in that aggregate's package. |
+| `--context` | No | Puts it in the context's package, shared by its aggregates. |
+
+Without `--aggregate` or `--context`, it uses the only declared aggregate; if there are several, it fails and lists them. It also fails if the file already exists.
+
+```bash
+./gradlew generateValueObject --name=Money --fields=amount:BigDecimal,currency:String --aggregate=Order
+```
+
+## generateDomainEvent
+
+Available since `1.2.0`. Creates a domain event: a record that implements `DomainEvent`, with its `occurredOn` instant. Name it in the past tense.
+
+It has the same options as `generateValueObject`, but `--fields` is optional.
+
+```bash
+./gradlew generateDomainEvent --name=OrderPaid --fields=orderId:String,total:BigDecimal --aggregate=Order
 ```
 
 ## generateUseCase

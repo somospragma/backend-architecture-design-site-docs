@@ -4,9 +4,9 @@ summary:
   es: Plugin de Gradle que genera microservicios con arquitectura hexagonal u onion, y sus adaptadores.
   en: Gradle plugin that generates microservices with hexagonal or onion architecture, and their adapters.
 description:
-  es: Crea el proyecto con sus capas, pruebas de arquitectura con ArchUnit y la configuración de calidad. Después genera entidades, casos de uso y adaptadores (REST, GraphQL, gRPC, SQS, MongoDB, PostgreSQL, Redis, DynamoDB) en Spring Boot reactivo o imperativo.
-  en: It creates the project with its layers, ArchUnit architecture tests and quality setup. Then it generates entities, use cases and adapters (REST, GraphQL, gRPC, SQS, MongoDB, PostgreSQL, Redis, DynamoDB) on reactive or imperative Spring Boot.
-install: id("co.com.pragma.archetype-generator") version "1.1.2"
+  es: Crea el proyecto con sus capas, pruebas de arquitectura con ArchUnit y la configuración de calidad. Después genera agregados DDD, value objects, eventos de dominio, casos de uso y adaptadores (REST, GraphQL, gRPC, SQS, MongoDB, PostgreSQL, Redis, DynamoDB) en Spring Boot reactivo o imperativo.
+  en: It creates the project with its layers, ArchUnit architecture tests and quality setup. Then it generates DDD aggregates, value objects, domain events, use cases and adapters (REST, GraphQL, gRPC, SQS, MongoDB, PostgreSQL, Redis, DynamoDB) on reactive or imperative Spring Boot.
+install: id("co.com.pragma.archetype-generator") version "1.2.0"
 kind: plugin
 disciplines: [backend, dx]
 languages: [java, kotlin]
@@ -23,5 +23,5 @@ license: Apache-2.0
 docs:
   mode: hosted
 tags: [arquitectura limpia, clean architecture, hexagonal, onion, microservicio, microservice, generador, scaffold, adaptadores, adapters, archunit]
-lastReviewed: 2026-11-11
+lastReviewed: 2026-12-21
 ---

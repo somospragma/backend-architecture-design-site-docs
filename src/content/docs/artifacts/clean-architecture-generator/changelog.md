@@ -7,6 +7,29 @@ sidebar:
 
 Este changelog es del plugin. Las plantillas tienen sus propias versiones, en la [lista de tags del repositorio de templates](https://github.com/somospragma/backend-architecture-design-archetype-generator-templates/tags).
 
+## 1.2.0 — 2026-12-15
+
+### Agregado
+
+- **DDD en el dominio.** `generateEntity` genera un agregado: la raíz con comportamiento y sin setters, su evento de creación y, la primera vez, el núcleo compartido (`AggregateRoot`, `DomainEvent`, `DomainException`). Vive en `domain.model.<contexto>.<agregado>` y queda declarado en la sección `domain` de `.cleanarch.yml`.
+- `generateEntity --context` elige el contexto delimitado. Por defecto sale del nombre del proyecto (`payments-service` → `payments`).
+- `generateValueObject` y `generateDomainEvent` generan value objects y eventos de dominio de un agregado o de un contexto.
+- Los proyectos generados traen `DddRulesTest`, con las reglas DDD en ArchUnit.
+- Los adaptadores de salida importan el agregado desde su paquete.
+
+### Cambiado
+
+- `generateEntity --hasId=false` se ignora: un agregado siempre tiene id.
+
+### Corregido
+
+- `generateEntity` usaba la plantilla reactiva también en proyectos imperativos.
+
+### Al actualizar
+
+- Necesita templates `v1.0.7` o posterior, que es lo que el plugin descarga por defecto. Si fijaste `templates.version` en `.cleanarch.yml`, súbelo a `v1.0.7`.
+- Las entidades que ya existen en `domain.model` no cambian ni quedan bajo las reglas DDD; las nuevas salen como agregados.
+
 ## 1.1.2 — 2026-12-13
 
 ### Seguridad
@@ -26,7 +49,7 @@ Este changelog es del plugin. Las plantillas tienen sus propias versiones, en la
 
 ## 1.1.0 — 2026-11-11
 
-No la uses: no puede generar con las plantillas de GitHub. Actualiza a `1.1.2`.
+No la uses: no puede generar con las plantillas de GitHub. Actualiza a `1.2.0`.
 
 ### Cambiado
 

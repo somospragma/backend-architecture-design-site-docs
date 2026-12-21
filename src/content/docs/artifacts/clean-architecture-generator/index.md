@@ -5,14 +5,16 @@ sidebar:
   order: 1
 ---
 
-Clean Architecture Generator es un plugin de Gradle que crea microservicios Spring Boot con arquitectura hexagonal u onion, y después les agrega entidades, casos de uso y adaptadores sin romper las capas. El plugin es `co.com.pragma.archetype-generator` y esta documentación corresponde a la versión `1.1.2`.
+Clean Architecture Generator es un plugin de Gradle que crea microservicios Spring Boot con arquitectura hexagonal u onion, y después les agrega agregados DDD, casos de uso y adaptadores sin romper las capas. El plugin es `co.com.pragma.archetype-generator` y esta documentación corresponde a la versión `1.2.0`.
 
 ## Qué genera
 
 | Pieza | Comando | Resultado |
 |---|---|---|
-| Proyecto | `initCleanArch` | Las capas o módulos de la arquitectura elegida, `Application`, `application.yml`, Dockerfile, wrapper de Gradle, calidad (JaCoCo, PIT, SonarQube, OWASP) y 8 clases de pruebas ArchUnit. |
-| Entidad | `generateEntity` | Una clase del dominio con Lombok, en el paquete `model` de la arquitectura. |
+| Proyecto | `initCleanArch` | Las capas o módulos de la arquitectura elegida, `Application`, `application.yml`, Dockerfile, wrapper de Gradle, calidad (JaCoCo, PIT, SonarQube, OWASP) y 9 clases de pruebas ArchUnit, una de ellas con las reglas DDD. |
+| Agregado | `generateEntity` | La raíz del agregado, sin setters, y su evento de creación, en `domain.model.<contexto>.<agregado>`. La primera vez, también el núcleo compartido en `domain.model.shared`. |
+| Value object | `generateValueObject` | Un record inmutable que valida sus valores, en el paquete de un agregado o de un contexto. |
+| Evento de dominio | `generateDomainEvent` | Un record que implementa `DomainEvent`, en el paquete de un agregado o de un contexto. |
 | Caso de uso | `generateUseCase` | La implementación y, en hexagonal, su puerto de entrada. |
 | Adaptador de salida | `generateOutputAdapter` | Redis, MongoDB, PostgreSQL, cliente HTTP, DynamoDB o productor SQS, con su gateway, mapper, configuración y propiedades. |
 | Adaptador de entrada | `generateInputAdapter` | REST, GraphQL, gRPC, consumidor SQS o tarea programada. |

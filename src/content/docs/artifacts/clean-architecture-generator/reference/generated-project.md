@@ -68,6 +68,7 @@ Están en `src/test/java/<paquete>/architecture/` (en `hexagonal-multi`, en el m
 | `ImmutabilityTest` | Los campos de los casos de uso y de los adaptadores son `final`. |
 | `CodingRulesTest` | Sin `System.out`, sin excepciones genéricas, sin `java.util.logging` y sin ciclos entre paquetes. |
 | `FrameworkRulesTest` | Sin inyección por campo; los controladores en `entrypoints` y los repositorios en `drivenadapters`. |
+| `DddRulesTest` | Disponible desde `1.2.0`. Los contextos delimitados no dependen entre sí (salvo de `shared`), los agregados no dependen entre sí, los agregados no tienen setters públicos y los value objects y eventos tienen solo campos `final`. Solo revisa los subpaquetes de `domain.model`, así que las entidades de proyectos anteriores no cuentan. |
 | `ParadigmRulesTest` | En reactivo, sin llamadas bloqueantes (`block()`) ni stack bloqueante. En imperativo, sin el stack reactivo. |
 
 Si una versión nueva de las plantillas trae reglas nuevas, `./gradlew validateStructure` las copia al proyecto y las corre.

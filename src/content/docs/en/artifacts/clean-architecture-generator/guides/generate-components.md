@@ -22,16 +22,34 @@ With this guide you add to an existing project an entity, its use cases and the 
 ## 1. Generate the entity
 
 ```bash
-./gradlew generateEntity --name=Customer --fields="name:String,email:String,birthDate:LocalDate?" --idType=UUID
+./gradlew generateEntity --name=Customer --fields="name:String,email:String,birthDate:LocalDate" --idType=UUID --context=customers
 ```
 
-- `--fields` is a comma-separated list of `field:Type`. A `?` at the end of the type marks the field as optional.
-- The plugin adds an `id` field of the `--idType` type (`String`, `Long` or `UUID`; `String` by default). If you declare an `id` field, it ignores it.
-- The entity name goes in PascalCase and the fields in camelCase.
-- `java.time` and `UUID` types are imported automatically.
-- Quote the value: some shells interpret `?` as a wildcard.
+`generateEntity` generates a DDD aggregate:
 
-You get `Customer.java` in the architecture's `model` package, with `@Data`, `@Builder` and the Lombok constructors.
+- `--fields` is a comma-separated list of `field:Type`. The name goes in PascalCase and the fields in camelCase.
+- The plugin adds an `id` field of the `--idType` type (`String`, `Long` or `UUID`; `String` by default). If you declare an `id` field, it ignores it.
+- `--context` is the bounded context. If you leave it out, it uses the only declared context or the project name without its suffix (`customer-service` → `customer`).
+- `java.time` and `UUID` types are imported automatically.
+
+You get, in the architecture's `model` package:
+
+- `customers/customer/Customer.java`: the aggregate root. It has getters and no setters; state changes go in behavior methods that you write. `Customer.create(...)` creates a new one and registers the `CustomerCreated` event; the public constructor rebuilds one that comes from the database.
+- `customers/customer/CustomerCreated.java`: the creation event.
+- `shared/`: `AggregateRoot`, `DomainEvent` and `DomainException`, only the first time.
+
+The aggregate is recorded in the `domain` section of `.cleanarch.yml`, and the output adapters you generate with `--entity=Customer` import it from its package.
+
+### Value objects and events
+
+Add the value objects and events the aggregate needs:
+
+```bash
+./gradlew generateValueObject --name=Email --fields=value:String --aggregate=Customer
+./gradlew generateDomainEvent --name=CustomerEmailChanged --fields=customerId:String,email:String --aggregate=Customer
+```
+
+With `--context` instead of `--aggregate`, they go in the context's package so all its aggregates can use them. `DddRulesTest` checks that contexts and aggregates don't depend on each other, that aggregates have no public setters and that value objects and events are immutable.
 
 ## 2. Generate the use cases
 
