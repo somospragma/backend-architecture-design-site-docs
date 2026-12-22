@@ -7,6 +7,19 @@ sidebar:
 
 This changelog is for the plugin. The templates have their own versions, in the [templates repository tag list](https://github.com/somospragma/backend-architecture-design-archetype-generator-templates/tags).
 
+## 1.3.0 — 2026-12-22
+
+### Added
+
+- **Optional standards.** `initCleanArch --standards` includes them when creating the project, `addStandard` adds one to an existing project and `listStandards` shows the available ones. You can also declare them in the `standards` section of `.cleanarch.yml` before creating the project.
+- **ISO 20022**, the first standard: business value objects (`Money`, `Iban`, `Bic`...) and mappers for `pain.001` and `pacs.008`. Read the [guide](../guides/iso-20022/).
+
+### When updating
+
+- Standards need templates `v1.0.9` or later, which is what the plugin downloads by default. If you pinned `templates.version` in `.cleanarch.yml`, raise it to `v1.0.9`.
+- In a project created earlier, run `validateStructure` after `addStandard`. It regenerates the architecture tests; the old ones don't let adapters use a standard.
+- A project that doesn't enable standards doesn't change.
+
 ## 1.2.0 — 2026-12-15
 
 ### Added
@@ -49,7 +62,7 @@ This changelog is for the plugin. The templates have their own versions, in the 
 
 ## 1.1.0 — 2026-11-11
 
-Don't use it: it can't generate with the GitHub templates. Update to `1.2.0`.
+Don't use it: it can't generate with the GitHub templates. Update to `1.3.0`.
 
 ### Changed
 

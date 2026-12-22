@@ -5,7 +5,7 @@ sidebar:
   order: 10
 ---
 
-Esto es lo que deja `initCleanArch` con las plantillas `v1.0.1`. Las versiones cambian con cada tag de plantillas; las del proyecto están en `gradle/libs.versions.toml`.
+Esto es lo que deja `initCleanArch` con las plantillas `v1.0.9`. Las versiones cambian con cada tag de plantillas; las del proyecto están en `gradle/libs.versions.toml`.
 
 ## Versiones
 
@@ -13,7 +13,7 @@ Esto es lo que deja `initCleanArch` con las plantillas `v1.0.1`. Las versiones c
 |---|---|
 | Java | `21` |
 | Gradle (wrapper) | `8.14.1` |
-| Spring Boot | `4.0.9` |
+| Spring Boot | `4.0.11` |
 | MapStruct | `1.6.3` |
 | Lombok | `1.18.36` |
 | ArchUnit | `1.3.0` |
@@ -70,6 +70,7 @@ Están en `src/test/java/<paquete>/architecture/` (en `hexagonal-multi`, en el m
 | `FrameworkRulesTest` | Sin inyección por campo; los controladores en `entrypoints` y los repositorios en `drivenadapters`. |
 | `DddRulesTest` | Disponible desde `1.2.0`. Los contextos delimitados no dependen entre sí (salvo de `shared`), los agregados no dependen entre sí, los agregados no tienen setters públicos y los value objects y eventos tienen solo campos `final`. Solo revisa los subpaquetes de `domain.model`, así que las entidades de proyectos anteriores no cuentan. |
 | `ParadigmRulesTest` | En reactivo, sin llamadas bloqueantes (`block()`) ni stack bloqueante. En imperativo, sin el stack reactivo. |
+| `Iso20022IsolationTest` | Solo con el estándar [ISO 20022](../../guides/iso-20022/). Nada fuera de `infrastructure.standards.iso20022` usa la librería de mensajes. |
 
 Si una versión nueva de las plantillas trae reglas nuevas, `./gradlew validateStructure` las copia al proyecto y las corre.
 

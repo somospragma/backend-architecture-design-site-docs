@@ -33,7 +33,7 @@ Para generar, sí, salvo que fijes `templates.version` a un tag que ya descargas
 
 Sí. Haz un fork del repositorio de templates en GitHub y apunta `templates.repository` a él, o usa `mode: developer` con una copia local. Para que tu cambio llegue a todos, abre un pull request al [repositorio de templates](https://github.com/somospragma/backend-architecture-design-archetype-generator-templates): ahí está la guía para agregar arquitecturas y adaptadores.
 
-## ¿Qué problemas conocidos tiene la versión 1.2.0?
+## ¿Qué problemas conocidos tiene la versión 1.3.0?
 
 - `generateUseCase` genera siempre el mismo esqueleto (`execute`, `findById`, `findAll`, `update`, `delete` sobre `Object`), sin importar `--methods`.
 - El adaptador `rest` publica siempre un CRUD en `/api/v1/<nombre>s`, sin importar `--endpoints`.
@@ -43,4 +43,4 @@ Sí. Haz un fork del repositorio de templates en GitHub y apunta `templates.repo
 
 ## ¿Qué pasó con la versión 1.1.0?
 
-La `1.1.0` no puede generar con las plantillas de GitHub: busca los archivos fuera de la carpeta `templates/` y no puede listar los archivos de un adaptador. Usa la `1.2.0`.
+La `1.1.0` no puede generar con las plantillas de GitHub: busca los archivos fuera de la carpeta `templates/` y no puede listar los archivos de un adaptador. Usa la `1.3.0`.

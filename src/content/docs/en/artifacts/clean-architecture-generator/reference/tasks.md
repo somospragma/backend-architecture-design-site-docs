@@ -17,6 +17,7 @@ Creates the project in the current folder and writes `.cleanarch.yml`.
 | `--architecture` | No | `hexagonal-single` | `hexagonal-single`, `hexagonal-multi`, `hexagonal-multi-granular`, `onion-single` |
 | `--paradigm` | No | `reactive` | `reactive`, `imperative` |
 | `--framework` | No | `spring` | `spring` |
+| `--standards` | No | | Optional standards separated by commas, for example `iso20022`. Since `1.3.0`. |
 
 - The project name is `rootProject.name` (or the folder name) and must match `[a-z][a-z0-9-]*`.
 - The folder must be empty. Only `build.gradle(.kts)`, `settings.gradle(.kts)`, `gradlew`, `gradlew.bat`, `gradle/`, `.gradle/`, `build/`, `.git`, `.gitignore` and a `.cleanarch.yml` without a `project` section are allowed.
@@ -25,6 +26,28 @@ Creates the project in the current folder and writes `.cleanarch.yml`.
 ```bash
 gradle initCleanArch --package=com.example.orders --architecture=hexagonal-multi --paradigm=imperative
 ```
+
+## listStandards
+
+Available since `1.3.0`. Shows the optional standards the templates offer and marks the ones the project uses. It works before `initCleanArch`. DDD isn't listed because every project has it.
+
+```bash
+./gradlew listStandards
+```
+
+## addStandard
+
+Available since `1.3.0`. Adds a standard to an existing project: its files, its dependencies and its entry in `.cleanarch.yml`.
+
+| Option | Required | Default | Values |
+|---|---|---|---|
+| `--name` | Yes | | A name from `listStandards`, for example `iso20022`. |
+
+```bash
+./gradlew addStandard --name=iso20022
+```
+
+It doesn't overwrite: if one of the files already exists, it fails and changes nothing. In a project created with a plugin older than `1.3.0`, run `./gradlew validateStructure` afterwards.
 
 ## generateEntity
 
