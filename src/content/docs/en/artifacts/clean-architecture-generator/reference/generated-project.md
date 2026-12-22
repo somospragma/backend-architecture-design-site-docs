@@ -5,7 +5,7 @@ sidebar:
   order: 10
 ---
 
-This is what `initCleanArch` leaves with the `v1.0.1` templates. The versions change with each templates tag; the project's are in `gradle/libs.versions.toml`.
+This is what `initCleanArch` leaves with the `v1.0.9` templates. The versions change with each templates tag; the project's are in `gradle/libs.versions.toml`.
 
 ## Versions
 
@@ -13,7 +13,7 @@ This is what `initCleanArch` leaves with the `v1.0.1` templates. The versions ch
 |---|---|
 | Java | `21` |
 | Gradle (wrapper) | `8.14.1` |
-| Spring Boot | `4.0.9` |
+| Spring Boot | `4.0.11` |
 | MapStruct | `1.6.3` |
 | Lombok | `1.18.36` |
 | ArchUnit | `1.3.0` |
@@ -70,6 +70,7 @@ They are in `src/test/java/<package>/architecture/` (in `hexagonal-multi`, in th
 | `FrameworkRulesTest` | No field injection; controllers in `entrypoints` and repositories in `drivenadapters`. |
 | `DddRulesTest` | Available since `1.2.0`. Bounded contexts don't depend on each other (except on `shared`), aggregates don't depend on each other, aggregates have no public setters and value objects and events only have `final` fields. It only checks the subpackages of `domain.model`, so entities from older projects don't count. |
 | `ParadigmRulesTest` | In reactive, no blocking calls (`block()`) or blocking stack. In imperative, no reactive stack. |
+| `Iso20022IsolationTest` | Only with the [ISO 20022](../../guides/iso-20022/) standard. Nothing outside `infrastructure.standards.iso20022` uses the message library. |
 
 If a new templates version brings new rules, `./gradlew validateStructure` copies them into the project and runs them.
 

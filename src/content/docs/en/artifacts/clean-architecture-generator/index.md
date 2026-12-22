@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Clean Architecture Generator is a Gradle plugin that creates Spring Boot microservices with hexagonal or onion architecture, and then adds DDD aggregates, use cases and adapters to them without breaking the layers. The plugin is `co.com.pragma.archetype-generator` and these docs cover version `1.2.0`.
+Clean Architecture Generator is a Gradle plugin that creates Spring Boot microservices with hexagonal or onion architecture, and then adds DDD aggregates, use cases and adapters to them without breaking the layers. The plugin is `co.com.pragma.archetype-generator` and these docs cover version `1.3.0`.
 
 ## What it generates
 
@@ -18,6 +18,7 @@ Clean Architecture Generator is a Gradle plugin that creates Spring Boot microse
 | Use case | `generateUseCase` | The implementation and, in hexagonal, its input port. |
 | Output adapter | `generateOutputAdapter` | Redis, MongoDB, PostgreSQL, HTTP client, DynamoDB or SQS producer, with its gateway, mapper, configuration and properties. |
 | Input adapter | `generateInputAdapter` | REST, GraphQL, gRPC, SQS consumer or scheduled task. |
+| Optional standard | `--standards`, `addStandard` | For now, [ISO 20022](./guides/iso-20022/): payment value objects in the domain and message mappers in infrastructure. |
 
 Each adapter comes in two versions: **reactive** (WebFlux, R2DBC, async clients) and **imperative** (Spring MVC, JPA, sync clients). You choose the paradigm when you create the project, and everything you generate afterwards follows it.
 
@@ -45,7 +46,7 @@ The plugin doesn't ship the code it generates. It reads it from the [templates r
 ## When not to
 
 - The plugin didn't create your project. The generation commands read `.cleanarch.yml`, which only `initCleanArch` writes.
-- You use Maven, Quarkus, Kotlin as the language of the generated classes, or Spring Boot 3. The templates generate Java 21 on Spring Boot `4.0.9` with Gradle.
+- You use Maven, Quarkus, Kotlin as the language of the generated classes, or Spring Boot 3. The templates generate Java 21 on Spring Boot `4.0.11` with Gradle.
 - You need a traditional layered architecture or a modular monolith. The plugin only generates hexagonal and onion.
 
 ## Next step

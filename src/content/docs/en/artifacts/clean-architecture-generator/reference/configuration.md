@@ -13,7 +13,7 @@ sidebar:
 project:
   name: order-service
   basePackage: com.example.orders
-  pluginVersion: 1.2.0
+  pluginVersion: 1.3.0
   createdAt: '2026-11-11T10:30:00'
 architecture:
   type: hexagonal-multi
@@ -67,6 +67,22 @@ Available since `1.2.0`. The service's bounded contexts and their aggregates. `g
 | `contexts[].aggregates[].fields` | list | The root's fields, as `name:Type`. |
 
 Projects created before `1.2.0` don't have this section and their entities stay in `domain.model`.
+
+## standards
+
+Available since `1.3.0`. The project's optional standards, by name. `initCleanArch --standards` and `addStandard` write it.
+
+```yaml
+standards:
+  iso20022:
+    enabled: true
+```
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `<name>.enabled` | boolean | `true` | `false` leaves the standard out. |
+
+You can declare it before `initCleanArch`. In an existing project use `addStandard`: editing this section generates nothing.
 
 ## templates
 

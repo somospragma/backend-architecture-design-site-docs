@@ -13,7 +13,7 @@ sidebar:
 project:
   name: order-service
   basePackage: com.example.orders
-  pluginVersion: 1.2.0
+  pluginVersion: 1.3.0
   createdAt: '2026-11-11T10:30:00'
 architecture:
   type: hexagonal-multi
@@ -67,6 +67,22 @@ Disponible desde `1.2.0`. Los contextos delimitados del servicio y sus agregados
 | `contexts[].aggregates[].fields` | lista | Los campos de la raíz, como `nombre:Tipo`. |
 
 Los proyectos creados antes de `1.2.0` no tienen esta sección y sus entidades siguen en `domain.model`.
+
+## standards
+
+Disponible desde `1.3.0`. Los estándares opcionales del proyecto, por nombre. La escriben `initCleanArch --standards` y `addStandard`.
+
+```yaml
+standards:
+  iso20022:
+    enabled: true
+```
+
+| Clave | Tipo | Por defecto | Qué hace |
+|---|---|---|---|
+| `<nombre>.enabled` | booleano | `true` | `false` deja el estándar por fuera. |
+
+Puedes declararla antes de `initCleanArch`. En un proyecto existente usa `addStandard`: editar esta sección no genera nada.
 
 ## templates
 

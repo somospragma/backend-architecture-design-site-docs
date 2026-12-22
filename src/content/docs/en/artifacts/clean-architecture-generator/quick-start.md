@@ -31,7 +31,7 @@ Create `build.gradle.kts`:
 
 ```kotlin
 plugins {
-    id("co.com.pragma.archetype-generator") version "1.2.0"
+    id("co.com.pragma.archetype-generator") version "1.3.0"
 }
 ```
 
