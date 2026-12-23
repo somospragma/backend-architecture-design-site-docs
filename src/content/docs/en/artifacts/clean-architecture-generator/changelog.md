@@ -7,6 +7,26 @@ sidebar:
 
 This changelog is for the plugin. The templates have their own versions, in the [templates repository tag list](https://github.com/somospragma/backend-architecture-design-archetype-generator-templates/tags).
 
+## 1.4.0 — 2026-12-23
+
+### Added
+
+- `generateUseCase` generates the methods in `--methods`, with their types: it imports the domain's aggregates and value objects and, in reactive, returns `Mono` or `Flux`. A type the project doesn't have comes out as `Object`, with a warning.
+- `generateInputAdapter --type=rest` publishes the endpoints in `--endpoints`, with their parameters and a record of their own for each request and response.
+- **BIAN v14**, optional. `listServiceDomains` searches its 258 service domains and `showServiceDomain` shows the aggregates, operations and routes of one. `initCleanArch --serviceDomain`, with `--aggregates` and `--operations`, declares what the project implements, and `addServiceDomain` extends it. `generateEntity` places each aggregate in the context of its service domain. Read the [guide](../guides/bian/).
+
+### Changed
+
+- Use cases and endpoints that aren't implemented fail with `UnsupportedOperationException` and 501. Before, they answered an empty result that looked correct.
+- The routes are the ones you write. Before, the adapter always published a CRUD at `/api/v1/<name>s`.
+- Endpoints that are repeated, have two bodies or have `PATH` parameters that aren't in the path are rejected.
+
+### When updating
+
+- What you already generated doesn't change. Methods, endpoints and BIAN need templates `v1.0.12` or later, which is what the plugin downloads by default. If you pinned `templates.version` in `.cleanarch.yml`, raise it to `v1.0.12`.
+- A project that doesn't use BIAN doesn't change.
+- If your project was created with templates older than `v1.0.10` and doesn't start, read [how to fix it](../faq/#why-doesnt-my-project-start-and-fails-with-the-log-format).
+
 ## 1.3.0 — 2026-12-22
 
 ### Added
@@ -62,7 +82,7 @@ This changelog is for the plugin. The templates have their own versions, in the 
 
 ## 1.1.0 — 2026-11-11
 
-Don't use it: it can't generate with the GitHub templates. Update to `1.3.0`.
+Don't use it: it can't generate with the GitHub templates. Update to `1.4.0`.
 
 ### Changed
 

@@ -7,6 +7,26 @@ sidebar:
 
 Este changelog es del plugin. Las plantillas tienen sus propias versiones, en la [lista de tags del repositorio de templates](https://github.com/somospragma/backend-architecture-design-archetype-generator-templates/tags).
 
+## 1.4.0 — 2026-12-23
+
+### Agregado
+
+- `generateUseCase` genera los métodos de `--methods`, con sus tipos: importa los agregados y value objects del dominio y, en reactivo, devuelve `Mono` o `Flux`. Un tipo que no existe en el proyecto sale como `Object`, con un aviso.
+- `generateInputAdapter --type=rest` publica los endpoints de `--endpoints`, con sus parámetros y un record propio por cada petición y respuesta.
+- **BIAN v14**, opcional. `listServiceDomains` busca entre sus 258 service domains y `showServiceDomain` muestra los agregados, operaciones y rutas de uno. `initCleanArch --serviceDomain`, con `--aggregates` y `--operations`, declara lo que el proyecto implementa, y `addServiceDomain` lo amplía. `generateEntity` ubica cada agregado en el contexto de su service domain. Lee la [guía](../guides/bian/).
+
+### Cambiado
+
+- Los casos de uso y endpoints sin implementar fallan con `UnsupportedOperationException` y 501. Antes respondían un resultado vacío que parecía correcto.
+- Las rutas son las que escribes. Antes el adaptador publicaba siempre un CRUD en `/api/v1/<nombre>s`.
+- Se rechazan endpoints repetidos, con dos cuerpos o con parámetros `PATH` que no están en la ruta.
+
+### Al actualizar
+
+- Lo ya generado no cambia. Los métodos, los endpoints y BIAN necesitan templates `v1.0.12` o posterior, que es lo que el plugin descarga por defecto. Si fijaste `templates.version` en `.cleanarch.yml`, súbelo a `v1.0.12`.
+- Un proyecto que no usa BIAN no cambia.
+- Si tu proyecto se creó con plantillas anteriores a `v1.0.10` y no arranca, lee [cómo arreglarlo](../faq/#por-qué-mi-proyecto-no-arranca-y-falla-con-el-formato-de-los-logs).
+
 ## 1.3.0 — 2026-12-22
 
 ### Agregado
@@ -62,7 +82,7 @@ Este changelog es del plugin. Las plantillas tienen sus propias versiones, en la
 
 ## 1.1.0 — 2026-11-11
 
-No la uses: no puede generar con las plantillas de GitHub. Actualiza a `1.3.0`.
+No la uses: no puede generar con las plantillas de GitHub. Actualiza a `1.4.0`.
 
 ### Cambiado
 

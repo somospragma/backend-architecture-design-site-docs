@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-When you finish, you will have a reactive Spring Boot service with an entity, a use case, a MongoDB adapter and a REST API at `/api/v1/products`, with its architecture tests passing. The generated methods have a `TODO` where your logic goes.
+When you finish, you will have a reactive Spring Boot service with an entity, a use case, a MongoDB adapter and a REST API with `POST /products`, with its architecture tests passing. What is left for you to write is marked with `TODO`.
 
 ## Requirements
 
@@ -31,7 +31,7 @@ Create `build.gradle.kts`:
 
 ```kotlin
 plugins {
-    id("co.com.pragma.archetype-generator") version "1.3.0"
+    id("co.com.pragma.archetype-generator") version "1.4.0"
 }
 ```
 
@@ -57,7 +57,7 @@ A use case to create products:
 ./gradlew generateUseCase --name=CreateProduct --methods=execute:Product:product:Product
 ```
 
-You get `domain/model/catalog/product/Product.java` (the aggregate root), `domain/model/catalog/product/ProductCreated.java` (its creation event), the base classes in `domain/model/shared/`, `domain/ports/ICreateProductUseCase.java` and `domain/usecases/CreateProductUseCase.java`. The use case has the methods `execute`, `findById`, `findAll`, `update` and `delete` with `TODO`: your business logic goes there.
+You get `domain/model/catalog/product/Product.java` (the aggregate root), `domain/model/catalog/product/ProductCreated.java` (its creation event), the base classes in `domain/model/shared/`, `domain/ports/ICreateProductUseCase.java` and `domain/usecases/CreateProductUseCase.java`. The use case has the method you asked for, `Mono<Product> execute(Product product)`, and fails with `UnsupportedOperationException` until you write its logic.
 
 ## 4. Add the adapters
 
@@ -74,7 +74,7 @@ The REST input adapter:
 ```
 
 - The MongoDB adapter implements `IProductGateway` with `save`, `findById`, `findAll`, `deleteById`, `existsById`, `count` and `deleteAll` on top of a Spring Data repository.
-- The REST adapter publishes `GET`, `POST`, `PUT` and `DELETE` at `/api/v1/products`, with its DTOs and its mapper.
+- The REST adapter publishes `POST /products`, with one record for the request and another for the response. Add their fields and call the use case: until then it answers 501.
 - Each adapter adds its dependencies to `build.gradle.kts` and its properties to `application.yml`.
 
 ## 5. Try it

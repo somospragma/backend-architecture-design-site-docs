@@ -5,7 +5,7 @@ sidebar:
   order: 10
 ---
 
-This is what `initCleanArch` leaves with the `v1.0.9` templates. The versions change with each templates tag; the project's are in `gradle/libs.versions.toml`.
+This is what `initCleanArch` leaves with the `v1.0.12` templates. The versions change with each templates tag; the project's are in `gradle/libs.versions.toml`.
 
 ## Versions
 

@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Clean Architecture Generator es un plugin de Gradle que crea microservicios Spring Boot con arquitectura hexagonal u onion, y después les agrega agregados DDD, casos de uso y adaptadores sin romper las capas. El plugin es `co.com.pragma.archetype-generator` y esta documentación corresponde a la versión `1.3.0`.
+Clean Architecture Generator es un plugin de Gradle que crea microservicios Spring Boot con arquitectura hexagonal u onion, y después les agrega agregados DDD, casos de uso y adaptadores sin romper las capas. El plugin es `co.com.pragma.archetype-generator` y esta documentación corresponde a la versión `1.4.0`.
 
 ## Qué genera
 
@@ -15,10 +15,11 @@ Clean Architecture Generator es un plugin de Gradle que crea microservicios Spri
 | Agregado | `generateEntity` | La raíz del agregado, sin setters, y su evento de creación, en `domain.model.<contexto>.<agregado>`. La primera vez, también el núcleo compartido en `domain.model.shared`. |
 | Value object | `generateValueObject` | Un record inmutable que valida sus valores, en el paquete de un agregado o de un contexto. |
 | Evento de dominio | `generateDomainEvent` | Un record que implementa `DomainEvent`, en el paquete de un agregado o de un contexto. |
-| Caso de uso | `generateUseCase` | La implementación y, en hexagonal, su puerto de entrada. |
+| Caso de uso | `generateUseCase` | La implementación, con los métodos que pidas, y, en hexagonal, su puerto de entrada. |
 | Adaptador de salida | `generateOutputAdapter` | Redis, MongoDB, PostgreSQL, cliente HTTP, DynamoDB o productor SQS, con su gateway, mapper, configuración y propiedades. |
 | Adaptador de entrada | `generateInputAdapter` | REST, GraphQL, gRPC, consumidor SQS o tarea programada. |
 | Estándar opcional | `--standards`, `addStandard` | Por ahora, [ISO 20022](./guides/iso-20022/): value objects de pagos en el dominio y traductores de mensajes en infraestructura. |
+| BIAN (opcional) | `--serviceDomain`, `addServiceDomain` | Declara qué [service domain de BIAN v14](./guides/bian/) implementa el proyecto y ubica cada agregado en su contexto. `listServiceDomains` y `showServiceDomain` consultan el catálogo. |
 
 Cada adaptador existe en dos versiones: **reactiva** (WebFlux, R2DBC, clientes asíncronos) e **imperativa** (Spring MVC, JPA, clientes síncronos). El paradigma se elige al crear el proyecto y todo lo que generes después lo respeta.
 

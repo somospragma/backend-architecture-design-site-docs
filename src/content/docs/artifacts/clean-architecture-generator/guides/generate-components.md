@@ -29,7 +29,7 @@ Con esta guía agregas a un proyecto existente una entidad, sus casos de uso y l
 
 - `--fields` es una lista `campo:Tipo` separada por comas. El nombre va en PascalCase y los campos en camelCase.
 - El plugin agrega un campo `id` del tipo de `--idType` (`String`, `Long` o `UUID`; por defecto `String`). Si declaras un campo `id`, lo ignora.
-- `--context` es el contexto delimitado. Si no lo pones, usa el único contexto declarado o el nombre del proyecto sin sufijo (`customer-service` → `customer`).
+- `--context` es el contexto delimitado. Si no lo pones, usa el [service domain de BIAN](../bian/) que tiene el agregado, el único contexto declarado o el nombre del proyecto sin sufijo (`customer-service` → `customer`), en ese orden.
 - Los tipos de `java.time` y `UUID` se importan solos.
 
 Quedan, en el paquete `model` de la arquitectura:
@@ -54,16 +54,21 @@ Con `--context` en vez de `--aggregate`, quedan en el paquete del contexto para 
 ## 2. Genera los casos de uso
 
 ```bash
-./gradlew generateUseCase --name=RegisterCustomer --methods="execute:Customer:customer:Customer"
+./gradlew generateUseCase --name=RegisterCustomer \
+  --methods="execute:Customer:customer:Customer|findById:Optional<Customer>:id:UUID|findAll:List<Customer>"
 ```
 
 Qué genera:
 
 - En hexagonal, el puerto `IRegisterCustomerUseCase` en el paquete de puertos y la clase `RegisterCustomerUseCase` que lo implementa. En onion, solo la clase.
-- Un esqueleto con cinco métodos: `execute`, `findById`, `findAll`, `update` y `delete`. Reciben y devuelven `Object` (`Mono` o `Flux` en reactivo) y tienen un `TODO`. Cambia los tipos por tu entidad y escribe la lógica.
+- Los métodos de `--methods`, con sus tipos importados. Cada uno falla con `UnsupportedOperationException` hasta que escribas su lógica.
 - No tienes que registrarlo: `UseCasesConfig` registra como bean toda clase del paquete de casos de uso cuyo nombre termine en `UseCase`, sin poner anotaciones de Spring en el dominio.
 
-`--methods` es obligatoria y su formato se valida (`nombre:Retorno[:parametro:Tipo…]`, métodos separados por `|`), pero las plantillas `v1` todavía no la usan: el esqueleto es el mismo para cualquier valor.
+`--methods` es obligatoria. Su formato es `nombre:Retorno[:parametro:Tipo…]`, con los métodos separados por `|`:
+
+- Los agregados y value objects se buscan en el dominio. Si dos contextos tienen el mismo tipo, escríbelo con su paquete.
+- Un tipo que no existe en el proyecto sale como `Object`, con un aviso. Créalo antes con `generateEntity` o `generateValueObject`.
+- En reactivo, `Customer` devuelve `Mono<Customer>`, `List<Customer>` devuelve `Flux<Customer>` y `void` devuelve `Mono<Void>`.
 
 ## 3. Genera el adaptador de salida
 
@@ -83,9 +88,9 @@ Qué genera:
   --endpoints="/customers:POST:execute:Customer:customer:BODY:Customer"
 ```
 
-El adaptador REST publica un CRUD en `/api/v1/<nombre en minúsculas>s` (aquí, `/api/v1/customers`): `GET`, `GET /{id}`, `POST`, `PUT /{id}` y `DELETE /{id}`, más `PATCH /{id}` en imperativo. En imperativo es un `@RestController` que recibe el caso de uso; en reactivo, un `Router` y un `Handler` funcionales, con la inyección del caso de uso como `TODO`.
+El adaptador REST publica las rutas que escribes, sin prefijo. En imperativo es un `@RestController`; en reactivo, un `Router` y un `Handler` funcionales. Los dos reciben el caso de uso en el constructor. Cada endpoint responde 501 hasta que lo implementes; lee [qué genera](../../entry-points/rest/#qué-genera).
 
-`--endpoints` es obligatoria para `rest` y su formato se valida, pero las plantillas `v1` publican siempre el CRUD anterior. Ajusta las rutas en la clase generada. El formato es:
+`--endpoints` es obligatoria para `rest`. El formato es:
 
 ```text
 /ruta:MÉTODO:metodoDelCasoDeUso:TipoDeRetorno[:parametro:ORIGEN:Tipo…]
@@ -94,8 +99,9 @@ El adaptador REST publica un CRUD en `/api/v1/<nombre en minúsculas>s` (aquí, 
 - `MÉTODO`: `GET`, `POST`, `PUT`, `DELETE` o `PATCH`.
 - `ORIGEN`: `PATH`, `BODY` o `QUERY`.
 - La ruta empieza por `/`. Separa los endpoints con `|`.
+- No puedes repetir un endpoint, darle dos cuerpos ni declarar un parámetro `PATH` que no esté en la ruta.
 
-Los demás tipos no necesitan `--endpoints`, pero sí `--useCase`, que es el caso de uso que llaman:
+Los demás tipos no necesitan `--endpoints`. `--useCase` es el caso de uso que llaman, y `scheduled` no se genera sin él:
 
 ```bash
 ./gradlew generateInputAdapter --name=CustomerEvents --type=sqs-consumer --useCase=RegisterCustomer
@@ -124,6 +130,7 @@ Antes de escribir, el plugin respalda `application.yml` y `build.gradle.kts` en 
 ## Si algo falla
 
 - **`Adapter metadata not found for: X`**: ese tipo de adaptador no existe. Usa uno de las tablas de [adaptadores de entrada](../../entry-points/overview/) o [de salida](../../driven-adapters/overview/).
-- **`The following has evaluated to null or missing: useCaseType`**: falta `--useCase`. Los adaptadores de entrada lo necesitan para saber qué caso de uso llamar.
+- **`The following has evaluated to null or missing: useCaseType`**: falta `--useCase` en un adaptador `scheduled`.
 - **`Endpoints are required`**: un adaptador `rest` necesita `--endpoints`.
+- **`Not found in the domain, generated as Object`**: un tipo de `--methods` no existe en el dominio. Es un aviso: crea el tipo y cámbialo en el caso de uso y en su puerto.
 - **El build falla en las pruebas de `architecture`**: alguna clase rompe una regla de la arquitectura. El mensaje de ArchUnit dice qué clase y qué regla; lee [qué verifican](../../reference/generated-project/#pruebas-de-arquitectura).

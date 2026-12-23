@@ -11,23 +11,27 @@ Exposes a use case as an HTTP API. In reactive it uses Spring WebFlux functional
 
 ```bash
 ./gradlew generateInputAdapter --name=Order --type=rest --useCase=CreateOrder \
-  --endpoints="/orders:POST:execute:Order:order:BODY:Order"
+  --endpoints="/orders:POST:execute:Order:order:BODY:Order|/orders/{id}:GET:findById:Order:id:PATH:UUID"
 ```
 
-`--endpoints` is required and its format is validated, but the `v1` templates ignore it: they always publish a CRUD at `/api/v1/<name>s` (here, `/api/v1/orders`). Adjust the routes in the generated class. The format is in [the guide](../../guides/generate-components/#4-generate-the-input-adapter).
+`--endpoints` is required. Since `1.4.0`, the adapter publishes exactly those routes, without a prefix. The format is in [the guide](../../guides/generate-components/#4-generate-the-input-adapter).
 
 ## What it generates
 
 | | Reactive | Imperative |
 |---|---|---|
-| Classes | `<Name>Router`, `<Name>Handler`, `<Name>RequestDTO`, `<Name>ResponseDTO`, `<Name>DTOMapper`, `<Name>WebFluxConfig` | `<Name>Controller`, `<Name>ExceptionHandler` |
-| Routes | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` | The same, plus `PATCH /{id}` |
-| Use case | The injection is left as a `TODO` in the `Handler` | Injected in the `Controller` constructor |
+| Classes | `<Name>Router`, `<Name>Handler`, `<Name>DTOMapper`, `<Name>WebFluxConfig` | `<Name>Controller`, `<Name>ExceptionHandler` |
+| Routes | The ones in `--endpoints`, in the `Router` | The ones in `--endpoints`, in the `Controller` |
+| Use case | Injected in the `Handler` constructor | Injected in the `Controller` constructor |
 | Package | `infrastructure.entrypoints.<name>rest` | `infrastructure.entrypoints.<name>rest` |
 
 - In reactive, `<Name>Router` is a `@Configuration` that declares the routes with `RouterFunctions`, and `<Name>Handler` is a `@Component` with one method per route.
 - In imperative, `<Name>ExceptionHandler` is a `@RestControllerAdvice` that turns exceptions into error responses.
-- The methods return sample responses and have a `TODO` where the use case call goes.
+- Domain types aren't exposed. `Order` as a body becomes the `OrderRequest` record, and as a return type, `OrderResponse`. They sit inside the `Handler` or the `Controller`, without fields: you add them.
+- `PATH` and `QUERY` parameters are converted to their type (`UUID`, `int`, `BigDecimal`, `LocalDate`…). Any other type is read as `String`. An invalid value answers 400.
+- A path variable you don't declare is received as a `String`.
+- Each endpoint answers 501 until you implement it; the `TODO` says which use case method to call.
+- If two endpoints call the same method, they are told apart by the verb: `postExecute`, `putExecute`.
 
 ## Dependencies
 
@@ -69,7 +73,7 @@ The template also brings `server.port`, the Actuator exposure and the `org.sprin
 ## Before production
 
 - In reactive, `<Name>WebFluxConfig` opens CORS to any origin (`*`) on every route. Restrict the origins.
-- Replace the sample routes with your API's and wire the use case into each method.
+- Complete the request and response records, and call the use case in each method. None of them should still answer 501.
 
 ## Next
 
