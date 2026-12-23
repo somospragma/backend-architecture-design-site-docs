@@ -13,7 +13,7 @@ sidebar:
 project:
   name: order-service
   basePackage: com.example.orders
-  pluginVersion: 1.3.0
+  pluginVersion: 1.4.0
   createdAt: '2026-11-11T10:30:00'
 architecture:
   type: hexagonal-multi
@@ -83,6 +83,30 @@ standards:
 | `<name>.enabled` | boolean | `true` | `false` leaves the standard out. |
 
 You can declare it before `initCleanArch`. In an existing project use `addStandard`: editing this section generates nothing.
+
+### standards.bian
+
+Available since `1.4.0`. What the project implements of [BIAN](../../guides/bian/). `initCleanArch --serviceDomain` and `addServiceDomain` write it.
+
+```yaml
+standards:
+  bian:
+    version: '14.0'
+    serviceDomains:
+      - name: PaymentOrderInitiation
+        aggregates:
+          - name: OrderInitiation
+            operations: [Exchange]
+```
+
+| Key | Type | Default | What it is |
+|---|---|---|---|
+| `version` | text | `14.0` | Catalog version. Only `14.0` exists. |
+| `serviceDomains[].name` | text | | Service domain. |
+| `serviceDomains[].aggregates[].name` | text | the control record | Aggregate the project implements. |
+| `serviceDomains[].aggregates[].operations` | list | all | Operations of the aggregate it implements. |
+
+If you declare it before `initCleanArch`, the command checks it and completes what is missing.
 
 ## templates
 

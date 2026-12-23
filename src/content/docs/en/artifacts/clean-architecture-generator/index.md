@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Clean Architecture Generator is a Gradle plugin that creates Spring Boot microservices with hexagonal or onion architecture, and then adds DDD aggregates, use cases and adapters to them without breaking the layers. The plugin is `co.com.pragma.archetype-generator` and these docs cover version `1.3.0`.
+Clean Architecture Generator is a Gradle plugin that creates Spring Boot microservices with hexagonal or onion architecture, and then adds DDD aggregates, use cases and adapters to them without breaking the layers. The plugin is `co.com.pragma.archetype-generator` and these docs cover version `1.4.0`.
 
 ## What it generates
 
@@ -15,10 +15,11 @@ Clean Architecture Generator is a Gradle plugin that creates Spring Boot microse
 | Aggregate | `generateEntity` | The aggregate root, without setters, and its creation event, in `domain.model.<context>.<aggregate>`. The first time, also the shared kernel in `domain.model.shared`. |
 | Value object | `generateValueObject` | An immutable record that validates its values, in an aggregate's or a context's package. |
 | Domain event | `generateDomainEvent` | A record that implements `DomainEvent`, in an aggregate's or a context's package. |
-| Use case | `generateUseCase` | The implementation and, in hexagonal, its input port. |
+| Use case | `generateUseCase` | The implementation, with the methods you ask for, and, in hexagonal, its input port. |
 | Output adapter | `generateOutputAdapter` | Redis, MongoDB, PostgreSQL, HTTP client, DynamoDB or SQS producer, with its gateway, mapper, configuration and properties. |
 | Input adapter | `generateInputAdapter` | REST, GraphQL, gRPC, SQS consumer or scheduled task. |
 | Optional standard | `--standards`, `addStandard` | For now, [ISO 20022](./guides/iso-20022/): payment value objects in the domain and message mappers in infrastructure. |
+| BIAN (optional) | `--serviceDomain`, `addServiceDomain` | Declares which [BIAN v14 service domain](./guides/bian/) the project implements and places each aggregate in its context. `listServiceDomains` and `showServiceDomain` query the catalog. |
 
 Each adapter comes in two versions: **reactive** (WebFlux, R2DBC, async clients) and **imperative** (Spring MVC, JPA, sync clients). You choose the paradigm when you create the project, and everything you generate afterwards follows it.
 

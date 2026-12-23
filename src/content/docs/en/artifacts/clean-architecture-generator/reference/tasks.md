@@ -18,10 +18,14 @@ Creates the project in the current folder and writes `.cleanarch.yml`.
 | `--paradigm` | No | `reactive` | `reactive`, `imperative` |
 | `--framework` | No | `spring` | `spring` |
 | `--standards` | No | | Optional standards separated by commas, for example `iso20022`. Since `1.3.0`. |
+| `--serviceDomain` | No | | BIAN v14 service domain the project implements. Since `1.4.0`. |
+| `--aggregates` | No | the control record | Aggregates of the service domain, separated by commas. Needs `--serviceDomain`. |
+| `--operations` | No | all of each aggregate | Operations separated by commas: `Aggregate.Operation`, or just `Operation` with one aggregate. Needs `--serviceDomain`. |
 
 - The project name is `rootProject.name` (or the folder name) and must match `[a-z][a-z0-9-]*`.
 - The folder must be empty. Only `build.gradle(.kts)`, `settings.gradle(.kts)`, `gradlew`, `gradlew.bat`, `gradle/`, `.gradle/`, `build/`, `.git`, `.gitignore` and a `.cleanarch.yml` without a `project` section are allowed.
 - It fails if `.cleanarch.yml` already has a project.
+- The BIAN options are checked against the catalog before writing any file. Their rules are in the [BIAN guide](../../guides/bian/#declare-it-when-you-create-the-project).
 
 ```bash
 gradle initCleanArch --package=com.example.orders --architecture=hexagonal-multi --paradigm=imperative
@@ -29,7 +33,7 @@ gradle initCleanArch --package=com.example.orders --architecture=hexagonal-multi
 
 ## listStandards
 
-Available since `1.3.0`. Shows the optional standards the templates offer and marks the ones the project uses. It works before `initCleanArch`. DDD isn't listed because every project has it.
+Available since `1.3.0`. Shows the optional standards the templates offer and marks the ones the project uses. It works before `initCleanArch`. DDD isn't listed because every project has it. Neither is BIAN, because it needs a service domain: choose it with `initCleanArch --serviceDomain` or `addServiceDomain`.
 
 ```bash
 ./gradlew listStandards
@@ -49,6 +53,44 @@ Available since `1.3.0`. Adds a standard to an existing project: its files, its 
 
 It doesn't overwrite: if one of the files already exists, it fails and changes nothing. In a project created with a plugin older than `1.3.0`, run `./gradlew validateStructure` afterwards.
 
+## listServiceDomains
+
+Available since `1.4.0`. Searches the 258 BIAN v14 service domains. It works before `initCleanArch`. The catalog comes with the templates (`v1.0.12` or later), so it doesn't call BIAN.
+
+| Option | Required | Values |
+|---|---|---|
+| `--search` | No | Words, in English, to look for in the name, the description and the aggregates. All of them must match. Without it, it lists them all. |
+
+```bash
+./gradlew listServiceDomains --search=payment
+```
+
+## showServiceDomain
+
+Available since `1.4.0`. Shows the aggregates of a service domain, their operations with the official route and the ISO 20022 types it uses. It works before `initCleanArch`.
+
+| Option | Required | Values |
+|---|---|---|
+| `--name` | Yes | Service domain, ignoring case and spaces. If it doesn't exist, it fails and suggests the closest ones. |
+
+```bash
+./gradlew showServiceDomain --name=PaymentOrderInitiation
+```
+
+## addServiceDomain
+
+Available since `1.4.0`. Adds a service domain to an existing project, or more aggregates and operations of one it already has. It only changes `.cleanarch.yml` and keeps what was declared.
+
+| Option | Required | Default | Values |
+|---|---|---|---|
+| `--name` | Yes | | Service domain. |
+| `--aggregates` | No | the control record | As in `initCleanArch`. |
+| `--operations` | No | all of each aggregate | As in `initCleanArch`. |
+
+```bash
+./gradlew addServiceDomain --name=PaymentOrderInitiation --aggregates=Compliance
+```
+
 ## generateEntity
 
 Creates the root of a DDD aggregate and its creation event, and declares the aggregate in the `domain` section of `.cleanarch.yml`.
@@ -57,7 +99,7 @@ Creates the root of a DDD aggregate and its creation event, and declares the agg
 |---|---|---|---|
 | `--name` | Yes | | PascalCase: `[A-Z][a-zA-Z0-9]*` |
 | `--fields` | Yes | | `field:Type,field:Type`, in camelCase. The plugin adds the `id`. |
-| `--context` | No | the aggregate's context if it already exists, the only declared context, or the project name without its suffix (`payments-service` → `payments`) | One lowercase word: `[a-z][a-z0-9]*`, other than `shared`. |
+| `--context` | No | the aggregate's context if it already exists, the BIAN service domain that has it, the only declared context, or the project name without its suffix (`payments-service` → `payments`) | One lowercase word: `[a-z][a-z0-9]*`, other than `shared`. |
 | `--idType` | No | `String` | `String` (a UUID as text), `UUID` or `Long`. With `String` and `UUID`, `create` generates the id; with `Long`, it receives it. |
 | `--packageName` | No | the architecture's `model` package | Base package of the model; the context and the aggregate go under it. |
 | `--hasId` | No | | Ignored since `1.2.0`: an aggregate always has an id. |
@@ -103,19 +145,22 @@ It has the same options as `generateValueObject`, but `--fields` is optional.
 
 ## generateUseCase
 
-Creates a use case and, in the hexagonal architectures, its input port. The `v1` templates generate a skeleton with `execute`, `findById`, `findAll`, `update` and `delete` on `Object` (`Mono`/`Flux` in reactive), with a `TODO` for your logic.
+Creates a use case and, in the hexagonal architectures, its input port. Each method fails with `UnsupportedOperationException` until you implement it.
 
 | Option | Required | Default | Values |
 |---|---|---|---|
 | `--name` | Yes | | Name without the `UseCase` suffix: `CreateOrder` creates `CreateOrderUseCase`. |
-| `--methods` | Yes | | `method:ReturnType[:param:Type…]`. Parameters separated by `:`, methods by `\|`. It is validated, but the `v1` templates don't use it yet. |
+| `--methods` | Yes | | `method:ReturnType[:param:Type…]`. Parameters separated by `:`, methods by `\|`. Domain types are imported; one that doesn't exist comes out as `Object`, with a warning. |
 | `--generatePort` | No | on | `--no-generatePort` doesn't create the interface. Only for onion: in hexagonal the class implements the port and doesn't compile without it. |
 | `--generateImpl` | No | on | `--no-generateImpl` doesn't create the class. You can't turn off both. |
 | `--packageName` | No | the ports or use cases package | Must start with the base package. |
 
 ```bash
-./gradlew generateUseCase --name=CreateOrder --methods="execute:Order:order:Order"
+./gradlew generateUseCase --name=CreateOrder \
+  --methods="execute:Order:order:Order|findById:Optional<Order>:id:UUID|findAll:List<Order>"
 ```
+
+In reactive, `Order` returns `Mono<Order>`, `List<Order>` returns `Flux<Order>` and `void` returns `Mono<Void>`.
 
 ## generateOutputAdapter
 
@@ -126,7 +171,7 @@ Creates an output adapter, its gateway if missing, its persistence entity and it
 | `--name` | Yes | | Adapter name, for example `Order`. |
 | `--entity` | Yes | | Domain entity it stores or queries. |
 | `--type` | No | `redis` | One of the [output adapters](../../driven-adapters/overview/). |
-| `--methods` | No | | Gateway methods, with the `generateUseCase` format. |
+| `--methods` | No | | Validated with the `generateUseCase` format, but not used: the new gateway comes out empty. |
 | `--packageName` | No | `<base package>.infrastructure.drivenadapters.<name><type>` | Full package. |
 
 ```bash
@@ -141,18 +186,18 @@ Creates an input adapter that calls a use case.
 |---|---|---|---|
 | `--name` | Yes | | Adapter name, for example `Order`. |
 | `--type` | No | `rest` | One of the [input adapters](../../entry-points/overview/). |
-| `--useCase` | Yes, in practice | | Use case it calls, without the `UseCase` suffix. The templates use it even though the task doesn't validate it. |
-| `--endpoints` | Only for `rest` | | `/path:METHOD:method:ReturnType[:param:SOURCE:Type…]`, separated by `\|`. `METHOD`: `GET`, `POST`, `PUT`, `DELETE`, `PATCH`. `SOURCE`: `PATH`, `BODY`, `QUERY`. It is validated, but the `v1` templates always publish a CRUD at `/api/v1/<name>s`. |
+| `--useCase` | For `scheduled` | | Use case it calls, without the `UseCase` suffix. In `rest` it is optional, but without it nothing is injected. |
+| `--endpoints` | Only for `rest` | | `/path:METHOD:method:ReturnType[:param:SOURCE:Type…]`, separated by `\|`. `METHOD`: `GET`, `POST`, `PUT`, `DELETE`, `PATCH`. `SOURCE`: `PATH`, `BODY`, `QUERY`. Read [what each endpoint generates](../../entry-points/rest/#what-it-generates). |
 | `--packageName` | No | `<base package>.infrastructure.entrypoints.<name><type>` | Full package. |
 
 ```bash
 ./gradlew generateInputAdapter --name=Order --type=rest --useCase=CreateOrder \
-  --endpoints="/orders:POST:execute:Order:order:BODY:Order"
+  --endpoints="/orders:POST:execute:Order:order:BODY:Order|/orders/{id}:GET:findById:Order:id:PATH:UUID"
 ```
 
 ## listComponents
 
-Lists the project's entities, use cases and adapters. It has no options.
+Lists the project's use cases and adapters. It has no options. It doesn't show aggregates: they are in the `domain` section of `.cleanarch.yml`.
 
 In `hexagonal-multi-granular` and in `onion-single` the list can be incomplete, because it searches the `hexagonal-single` paths.
 

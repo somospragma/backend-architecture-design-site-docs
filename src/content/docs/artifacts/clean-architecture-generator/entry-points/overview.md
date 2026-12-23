@@ -29,7 +29,7 @@ En estas páginas, `<Nombre>` es el valor de `--name`, tal cual lo escribes, y `
 - **El paquete.** `infrastructure.entrypoints.<nombre><tipo>`, con el tipo sin guiones. Con `--name=Order --type=sqs-consumer` queda `infrastructure.entrypoints.ordersqsconsumer`.
 - **La carpeta.** En `hexagonal-single`, `onion-single` y `hexagonal-multi`, el paquete va dentro del código de infraestructura. En `hexagonal-multi-granular`, cada adaptador es un módulo propio en `infrastructure/entry-points/<nombre>`.
 - **Las clases.** Se llaman `<Nombre>` más el nombre de la plantilla: `<Nombre>Handler`, `<Nombre>GraphQLController`. Las de configuración van en `config/`.
-- **`--useCase`.** Pásala siempre. Sin ella, la generación falla con `useCaseType` nulo. Solo `rest` en imperativo y `scheduled` reciben el caso de uso en el constructor; en los demás lo inyectas tú.
+- **`--useCase`.** `rest` y `scheduled` reciben ese caso de uso en el constructor; en los demás lo inyectas tú. Sin ella, `scheduled` falla con `useCaseType` nulo y `rest` se genera sin el caso de uso.
 - **Las propiedades.** Cada adaptador agrega las suyas a `application.yml`. Si una clave ya existe, se conserva el valor del proyecto.
 
 ## Pruebas

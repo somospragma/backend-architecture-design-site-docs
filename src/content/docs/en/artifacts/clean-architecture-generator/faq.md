@@ -33,14 +33,33 @@ To generate, yes, unless you pin `templates.version` to a tag you already downlo
 
 Yes. Fork the templates repository on GitHub and point `templates.repository` to it, or use `mode: developer` with a local copy. To get your change to everyone, open a pull request to the [templates repository](https://github.com/somospragma/backend-architecture-design-archetype-generator-templates): it has the guide for adding architectures and adapters.
 
-## What known issues does version 1.3.0 have?
+## Do I have to use BIAN or ISO 20022?
 
-- `generateUseCase` always generates the same skeleton (`execute`, `findById`, `findAll`, `update`, `delete` on `Object`), regardless of `--methods`.
-- The `rest` adapter always publishes a CRUD at `/api/v1/<name>s`, regardless of `--endpoints`.
-- Input adapters need `--useCase`, even though the task doesn't require it: without it, `scheduled` fails to generate.
-- `listComponents` doesn't find all components in `hexagonal-multi-granular` or in `onion-single`.
+No. Both are optional and independent: if you don't ask for them, the project has nothing from them. DDD does come in every project. Read the [BIAN](../guides/bian/) and [ISO 20022](../guides/iso-20022/) guides.
+
+## Why does my endpoint answer 501?
+
+Because it isn't implemented yet. Since `1.4.0`, generated endpoints answer 501 and use cases fail with `UnsupportedOperationException` until you write their logic. Look for the `TODO`s in the `Handler` or `Controller` and in the use case.
+
+## Why doesn't my project start and fails with the log format?
+
+It was created with templates older than `v1.0.10`, which set a format Spring Boot doesn't have. Change the value in `application.yml`:
+
+```yaml
+logging:
+  structured:
+    format:
+      console: logstash
+```
+
+## What known issues does version 1.4.0 have?
+
+- `scheduled` fails to generate if you don't pass `--useCase`, even though the task doesn't require it.
+- `generateOutputAdapter` ignores `--methods`: the new gateway comes out empty and you declare its methods by hand.
+- `listComponents` doesn't show aggregates, and doesn't find all components in `hexagonal-multi-granular` or in `onion-single`.
+- You write BIAN's official REST routes by hand in `--endpoints`.
 - No test classes are generated for use cases or adapters.
 
 ## What happened to version 1.1.0?
 
-`1.1.0` can't generate with the GitHub templates: it looks for the files outside the `templates/` folder and can't list an adapter's files. Use `1.3.0`.
+`1.1.0` can't generate with the GitHub templates: it looks for the files outside the `templates/` folder and can't list an adapter's files. Use `1.4.0`.

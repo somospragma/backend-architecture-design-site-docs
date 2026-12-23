@@ -29,7 +29,7 @@ On these pages, `<Name>` is the value of `--name`, exactly as you type it, and `
 - **The package.** `infrastructure.entrypoints.<name><type>`, with the type without hyphens. With `--name=Order --type=sqs-consumer` you get `infrastructure.entrypoints.ordersqsconsumer`.
 - **The folder.** In `hexagonal-single`, `onion-single` and `hexagonal-multi`, the package goes inside the infrastructure code. In `hexagonal-multi-granular`, each adapter is its own module in `infrastructure/entry-points/<name>`.
 - **The classes.** They are named `<Name>` plus the template name: `<Name>Handler`, `<Name>GraphQLController`. Configuration classes go in `config/`.
-- **`--useCase`.** Always pass it. Without it, generation fails with a null `useCaseType`. Only imperative `rest` and `scheduled` receive the use case in the constructor; in the others you inject it yourself.
+- **`--useCase`.** `rest` and `scheduled` receive that use case in the constructor; in the others you inject it yourself. Without it, `scheduled` fails with a null `useCaseType` and `rest` is generated without the use case.
 - **The properties.** Each adapter adds its own to `application.yml`. If a key already exists, the project's value is kept.
 
 ## Tests
