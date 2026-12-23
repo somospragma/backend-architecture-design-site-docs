@@ -16,12 +16,12 @@ Clean Architecture Generator es un plugin de Gradle que crea microservicios Spri
 | Value object | `generateValueObject` | Un record inmutable que valida sus valores, en el paquete de un agregado o de un contexto. |
 | Evento de dominio | `generateDomainEvent` | Un record que implementa `DomainEvent`, en el paquete de un agregado o de un contexto. |
 | Caso de uso | `generateUseCase` | La implementación, con los métodos que pidas, y, en hexagonal, su puerto de entrada. |
-| Adaptador de salida | `generateOutputAdapter` | Redis, MongoDB, PostgreSQL, cliente HTTP, DynamoDB o productor SQS, con su gateway, mapper, configuración y propiedades. |
-| Adaptador de entrada | `generateInputAdapter` | REST, GraphQL, gRPC, consumidor SQS o tarea programada. |
+| Adaptador de salida | `generateOutputAdapter` | Redis, MongoDB, PostgreSQL, cliente HTTP, DynamoDB, productor SQS o productor Kafka, con su gateway, mapper, configuración y propiedades. |
+| Adaptador de entrada | `generateInputAdapter` | REST, GraphQL, gRPC, consumidor SQS, consumidor Kafka o tarea programada. |
 | Estándar opcional | `--standards`, `addStandard` | Por ahora, [ISO 20022](./guides/iso-20022/): value objects de pagos en el dominio y traductores de mensajes en infraestructura. |
 | BIAN (opcional) | `--serviceDomain`, `addServiceDomain` | Declara qué [service domain de BIAN v14](./guides/bian/) implementa el proyecto y ubica cada agregado en su contexto. `listServiceDomains` y `showServiceDomain` consultan el catálogo. |
 
-Cada adaptador existe en dos versiones: **reactiva** (WebFlux, R2DBC, clientes asíncronos) e **imperativa** (Spring MVC, JPA, clientes síncronos). El paradigma se elige al crear el proyecto y todo lo que generes después lo respeta.
+Cada adaptador existe en dos versiones: **reactiva** (WebFlux, R2DBC, clientes asíncronos) e **imperativa** (Spring MVC, JPA, clientes síncronos). Los de Kafka, por ahora, solo existen en reactivo. El paradigma se elige al crear el proyecto y todo lo que generes después lo respeta.
 
 ## Arquitecturas
 

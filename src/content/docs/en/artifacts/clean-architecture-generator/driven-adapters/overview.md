@@ -24,15 +24,16 @@ On these pages, `<Name>` is the value of `--name`, exactly as you type it, and `
 | `http-client` | `WebClient` | `RestClient` | [HTTP client](../http-client/) |
 | `dynamodb` | AWS SDK v2 `DynamoDbAsyncClient` | AWS SDK v2 `DynamoDbClient` | [DynamoDB](../dynamodb/) |
 | `sqs-producer` | AWS SDK v2 `SqsAsyncClient` | AWS SDK v2 `SqsClient` | [SQS producer](../sqs-producer/) |
+| `kafka-producer` | Spring for Apache Kafka (`KafkaTemplate`) | Not available | [Kafka producer](../kafka-producer/) |
 
 If you don't pass `--type`, you get `redis`.
 
 ## What they all have
 
 - **The gateway.** The adapter implements `I<Entity>Gateway`, in the ports package (`domain/ports`, or `domain/gateway` in onion). If it doesn't exist, it is created empty: add there the methods your use case needs.
-- **The persistence entity.** `entity/<Entity>Entity.java`, separate from the domain entity. In MongoDB, PostgreSQL and reactive Redis it has the technology's annotations (`@Document`, `@Table`, `@RedisHash`); in the others it's a plain class with an `id`.
+- **The persistence entity.** `entity/<Entity>Entity.java`, separate from the domain entity. In MongoDB, PostgreSQL and reactive Redis it has the technology's annotations (`@Document`, `@Table`, `@RedisHash`); in the others it's a plain class with an `id`. `kafka-producer` doesn't generate it, nor the mapper.
 - **The mapper.** `mapper/<Entity>EntityMapper.java`, a MapStruct interface (`@Mapper(componentModel = "spring")`) between the two entities.
-- **The configuration.** A class in `config/` and its properties in `application.yml`. If a key already exists, the project's value is kept.
+- **The configuration.** A class in `config/` (except in `kafka-producer`, which uses Spring Boot's) and its properties in `application.yml`. If a key already exists, the project's value is kept.
 - **The package.** `infrastructure.drivenadapters.<name><type>`, with the type without hyphens. With `--name=Order --type=http-client` you get `infrastructure.drivenadapters.orderhttpclient`.
 - **The folder.** In `hexagonal-single`, `onion-single` and `hexagonal-multi`, the package goes inside the infrastructure code. In `hexagonal-multi-granular`, each adapter is its own module in `infrastructure/driven-adapters/<name>`.
 

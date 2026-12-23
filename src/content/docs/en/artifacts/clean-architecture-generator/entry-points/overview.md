@@ -22,6 +22,7 @@ On these pages, `<Name>` is the value of `--name`, exactly as you type it, and `
 | `graphql` | Spring for GraphQL on WebFlux | Spring for GraphQL on Spring MVC | [GraphQL](../graphql/) |
 | `grpc` | gRPC with Reactor stubs (`reactor-grpc`) | gRPC with blocking stubs | [gRPC](../grpc/) |
 | `sqs-consumer` | Spring Cloud AWS SQS (`@SqsListener`) | Spring Cloud AWS SQS (`@SqsListener`) | [SQS consumer](../sqs-consumer/) |
+| `kafka-consumer` | Spring for Apache Kafka (batch `@KafkaListener`) | Not available | [Kafka consumer](../kafka-consumer/) |
 | `scheduled` | `@Scheduled` with Reactor | `@Scheduled` | [Scheduled task](../scheduled/) |
 
 ## What they all have

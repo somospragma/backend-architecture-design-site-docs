@@ -16,12 +16,12 @@ Clean Architecture Generator is a Gradle plugin that creates Spring Boot microse
 | Value object | `generateValueObject` | An immutable record that validates its values, in an aggregate's or a context's package. |
 | Domain event | `generateDomainEvent` | A record that implements `DomainEvent`, in an aggregate's or a context's package. |
 | Use case | `generateUseCase` | The implementation, with the methods you ask for, and, in hexagonal, its input port. |
-| Output adapter | `generateOutputAdapter` | Redis, MongoDB, PostgreSQL, HTTP client, DynamoDB or SQS producer, with its gateway, mapper, configuration and properties. |
-| Input adapter | `generateInputAdapter` | REST, GraphQL, gRPC, SQS consumer or scheduled task. |
+| Output adapter | `generateOutputAdapter` | Redis, MongoDB, PostgreSQL, HTTP client, DynamoDB, SQS producer or Kafka producer, with its gateway, mapper, configuration and properties. |
+| Input adapter | `generateInputAdapter` | REST, GraphQL, gRPC, SQS consumer, Kafka consumer or scheduled task. |
 | Optional standard | `--standards`, `addStandard` | For now, [ISO 20022](./guides/iso-20022/): payment value objects in the domain and message mappers in infrastructure. |
 | BIAN (optional) | `--serviceDomain`, `addServiceDomain` | Declares which [BIAN v14 service domain](./guides/bian/) the project implements and places each aggregate in its context. `listServiceDomains` and `showServiceDomain` query the catalog. |
 
-Each adapter comes in two versions: **reactive** (WebFlux, R2DBC, async clients) and **imperative** (Spring MVC, JPA, sync clients). You choose the paradigm when you create the project, and everything you generate afterwards follows it.
+Each adapter comes in two versions: **reactive** (WebFlux, R2DBC, async clients) and **imperative** (Spring MVC, JPA, sync clients). For now, the Kafka ones only exist in reactive. You choose the paradigm when you create the project, and everything you generate afterwards follows it.
 
 ## Architectures
 
