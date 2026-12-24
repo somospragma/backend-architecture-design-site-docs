@@ -5,7 +5,7 @@ sidebar:
   order: 10
 ---
 
-Esto es lo que deja `initCleanArch` con las plantillas `v1.0.13`. Las versiones cambian con cada tag de plantillas; las del proyecto están en `gradle/libs.versions.toml`.
+Esto es lo que deja `initCleanArch` con las plantillas `v1.0.15`. Las versiones cambian con cada tag de plantillas; las del proyecto están en `gradle/libs.versions.toml`.
 
 ## Versiones
 
