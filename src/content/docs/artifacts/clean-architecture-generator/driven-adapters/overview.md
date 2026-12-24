@@ -24,15 +24,16 @@ En estas páginas, `<Nombre>` es el valor de `--name`, tal cual lo escribes, y `
 | `http-client` | `WebClient` | `RestClient` | [Cliente HTTP](../http-client/) |
 | `dynamodb` | AWS SDK v2 `DynamoDbAsyncClient` | AWS SDK v2 `DynamoDbClient` | [DynamoDB](../dynamodb/) |
 | `sqs-producer` | AWS SDK v2 `SqsAsyncClient` | AWS SDK v2 `SqsClient` | [Productor de SQS](../sqs-producer/) |
+| `kafka-producer` | Spring for Apache Kafka (`KafkaTemplate`) | No disponible | [Productor de Kafka](../kafka-producer/) |
 
 Si no pasas `--type`, se genera `redis`.
 
 ## Qué tienen todos
 
 - **El gateway.** El adaptador implementa `I<Entidad>Gateway`, en el paquete de puertos (`domain/ports`, o `domain/gateway` en onion). Si no existe, se crea vacío: agrega ahí los métodos que tu caso de uso necesita.
-- **La entidad de persistencia.** `entity/<Entidad>Entity.java`, separada de la entidad del dominio. En MongoDB, PostgreSQL y Redis reactivo lleva las anotaciones de la tecnología (`@Document`, `@Table`, `@RedisHash`); en los demás es una clase simple con `id`.
+- **La entidad de persistencia.** `entity/<Entidad>Entity.java`, separada de la entidad del dominio. En MongoDB, PostgreSQL y Redis reactivo lleva las anotaciones de la tecnología (`@Document`, `@Table`, `@RedisHash`); en los demás es una clase simple con `id`. `kafka-producer` no la genera, ni tampoco el mapper.
 - **El mapper.** `mapper/<Entidad>EntityMapper.java`, una interfaz de MapStruct (`@Mapper(componentModel = "spring")`) entre las dos entidades.
-- **La configuración.** Una clase en `config/` y sus propiedades en `application.yml`. Si una clave ya existe, se conserva el valor del proyecto.
+- **La configuración.** Una clase en `config/` (menos en `kafka-producer`, que usa la de Spring Boot) y sus propiedades en `application.yml`. Si una clave ya existe, se conserva el valor del proyecto.
 - **El paquete.** `infrastructure.drivenadapters.<nombre><tipo>`, con el tipo sin guiones. Con `--name=Order --type=http-client` queda `infrastructure.drivenadapters.orderhttpclient`.
 - **La carpeta.** En `hexagonal-single`, `onion-single` y `hexagonal-multi`, el paquete va dentro del código de infraestructura. En `hexagonal-multi-granular`, cada adaptador es un módulo propio en `infrastructure/driven-adapters/<nombre>`.
 

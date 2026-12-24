@@ -2,7 +2,7 @@
 title: Tarea programada
 description: El adaptador scheduled de generateInputAdapter, una tarea con @Scheduled que llama a un caso de uso.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 Ejecuta un caso de uso cada cierto tiempo con `@Scheduled` de Spring. En reactivo, la lógica devuelve un `Mono`; en imperativo, es un método síncrono. Úsalo para trabajos periódicos: limpiezas, sincronizaciones, reportes.

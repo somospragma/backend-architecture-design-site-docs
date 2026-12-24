@@ -22,6 +22,7 @@ En estas páginas, `<Nombre>` es el valor de `--name`, tal cual lo escribes, y `
 | `graphql` | Spring for GraphQL sobre WebFlux | Spring for GraphQL sobre Spring MVC | [GraphQL](../graphql/) |
 | `grpc` | gRPC con stubs de Reactor (`reactor-grpc`) | gRPC con stubs bloqueantes | [gRPC](../grpc/) |
 | `sqs-consumer` | Spring Cloud AWS SQS (`@SqsListener`) | Spring Cloud AWS SQS (`@SqsListener`) | [Consumidor de SQS](../sqs-consumer/) |
+| `kafka-consumer` | Spring for Apache Kafka (`@KafkaListener` por lotes) | No disponible | [Consumidor de Kafka](../kafka-consumer/) |
 | `scheduled` | `@Scheduled` con Reactor | `@Scheduled` | [Tarea programada](../scheduled/) |
 
 ## Qué tienen todos

@@ -2,7 +2,7 @@
 title: Scheduled task
 description: The scheduled adapter of generateInputAdapter, a @Scheduled task that calls a use case.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 Runs a use case periodically with Spring's `@Scheduled`. In reactive, the logic returns a `Mono`; in imperative, it's a synchronous method. Use it for periodic jobs: cleanups, syncs, reports.
