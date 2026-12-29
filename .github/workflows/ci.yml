@@ -103,7 +103,7 @@ jobs:
         run: pnpm test:coverage
 
       - name: Análisis de SonarCloud
-        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
@@ -183,7 +183,7 @@ jobs:
 
       - name: Subir el sitio para publicarlo
         if: inputs.publish
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
           # El despliegue espera la aprobación de production hasta 30 días; el sitio construido tiene que seguir ahí.
