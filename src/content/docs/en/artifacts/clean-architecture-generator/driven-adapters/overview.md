@@ -24,7 +24,7 @@ On these pages, `<Name>` is the value of `--name`, exactly as you type it, and `
 | `http-client` | `WebClient` | `RestClient` | [HTTP client](../http-client/) |
 | `dynamodb` | AWS SDK v2 `DynamoDbAsyncClient` | AWS SDK v2 `DynamoDbClient` | [DynamoDB](../dynamodb/) |
 | `sqs-producer` | AWS SDK v2 `SqsAsyncClient` | AWS SDK v2 `SqsClient` | [SQS producer](../sqs-producer/) |
-| `kafka-producer` | Spring for Apache Kafka (`KafkaTemplate`) | Not available | [Kafka producer](../kafka-producer/) |
+| `kafka-producer` | Spring for Apache Kafka (`KafkaTemplate`) | Spring for Apache Kafka (`KafkaTemplate`) | [Kafka producer](../kafka-producer/) |
 
 If you don't pass `--type`, you get `redis`.
 
