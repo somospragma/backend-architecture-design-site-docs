@@ -24,7 +24,7 @@ En estas páginas, `<Nombre>` es el valor de `--name`, tal cual lo escribes, y `
 | `http-client` | `WebClient` | `RestClient` | [Cliente HTTP](../http-client/) |
 | `dynamodb` | AWS SDK v2 `DynamoDbAsyncClient` | AWS SDK v2 `DynamoDbClient` | [DynamoDB](../dynamodb/) |
 | `sqs-producer` | AWS SDK v2 `SqsAsyncClient` | AWS SDK v2 `SqsClient` | [Productor de SQS](../sqs-producer/) |
-| `kafka-producer` | Spring for Apache Kafka (`KafkaTemplate`) | No disponible | [Productor de Kafka](../kafka-producer/) |
+| `kafka-producer` | Spring for Apache Kafka (`KafkaTemplate`) | Spring for Apache Kafka (`KafkaTemplate`) | [Productor de Kafka](../kafka-producer/) |
 
 Si no pasas `--type`, se genera `redis`.
 

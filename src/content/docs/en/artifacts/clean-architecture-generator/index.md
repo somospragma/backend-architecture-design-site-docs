@@ -21,7 +21,7 @@ Clean Architecture Generator is a Gradle plugin that creates Spring Boot microse
 | Optional standard | `--standards`, `addStandard` | For now, [ISO 20022](./guides/iso-20022/): payment value objects in the domain and message mappers in infrastructure. |
 | BIAN (optional) | `--serviceDomain`, `addServiceDomain` | Declares which [BIAN v14 service domain](./guides/bian/) the project implements and places each aggregate in its context. `listServiceDomains` and `showServiceDomain` query the catalog. |
 
-Each adapter comes in two versions: **reactive** (WebFlux, R2DBC, async clients) and **imperative** (Spring MVC, JPA, sync clients). For now, the Kafka ones only exist in reactive. You choose the paradigm when you create the project, and everything you generate afterwards follows it.
+Each adapter comes in two versions: **reactive** (WebFlux, R2DBC, async clients) and **imperative** (Spring MVC, JPA, sync clients). You choose the paradigm when you create the project, and everything you generate afterwards follows it.
 
 ## Architectures
 
